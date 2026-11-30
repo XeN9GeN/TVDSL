@@ -38,7 +38,7 @@ DFA строится один раз при первом запуске комп
 mvn package
 ```
 
-Создать файл, например `program.funny`:
+Создать файл в корне проекта, например `program.funny`:
 
 ```text
 function main(a: int) returns r: int {
