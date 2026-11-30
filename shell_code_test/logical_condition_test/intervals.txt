@@ -1,0 +1,12 @@
+Block B0:
+  a: [1, 1]
+Block B1:
+Block B2:
+  b: [1, 1]
+Block B3:
+Block B4:
+  result: [1, 1]
+Block B5:
+  result: [1, 1]
+Block B6:
+  result: [1, 1]

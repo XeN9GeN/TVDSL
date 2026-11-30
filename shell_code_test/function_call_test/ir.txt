@@ -1,0 +1,10 @@
+Function doubleValue(x) returns result:
+$t1 = x * 2
+result = $t1
+Return result
+Function main(a) returns result:
+$t2 = call doubleValue, a
+tmp = $t2
+$t3 = tmp + 1
+result = $t3
+Return result

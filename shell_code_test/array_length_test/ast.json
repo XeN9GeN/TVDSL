@@ -1,0 +1,31 @@
+{
+  "functions": [
+    {
+      "type": "Function",
+      "name": "main",
+      "params": [{"name": "a", "type": "int[]"}],
+      "returns": [{"name": "result", "type": "int"}],
+      "requires": null,
+      "ensures": null,
+      "body": {
+        "type": "Block",
+        "statements": [
+          {
+            "type": "Assign",
+            "target": "result",
+            "value": {
+              "type": "FuncCall",
+              "functionName": "length",
+              "args": [
+                {
+                  "type": "Var",
+                  "name": "a"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

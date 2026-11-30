@@ -1,0 +1,7 @@
+function main(a: int, b: int) returns result: int {
+    if (a > 0 and b > 0) {
+        result = 1;
+    } else {
+        result = 0;
+    }
+}

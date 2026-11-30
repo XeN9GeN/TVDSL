@@ -1,0 +1,11 @@
+Function main(a) returns result:
+if a > 0 goto L1
+goto L2
+L L1
+result = a
+goto L3
+L L2
+$t1 = -a
+result = $t1
+L L3
+Return result

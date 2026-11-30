@@ -1,5 +1,0 @@
-function main(a: int[], i: int, v: int) returns result: int {
-    tmp = a;
-    tmp[i] = v;
-    result = tmp[i];
-}

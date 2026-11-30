@@ -1,0 +1,3 @@
+function main(a: int[], i: int) returns result: int {
+    result = a[i];
+}

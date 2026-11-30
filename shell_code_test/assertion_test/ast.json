@@ -1,0 +1,48 @@
+{
+  "functions": [
+    {
+      "type": "Function",
+      "name": "main",
+      "params": [{"name": "a", "type": "int"}],
+      "returns": [{"name": "result", "type": "int"}],
+      "requires": null,
+      "ensures": null,
+      "body": {
+        "type": "Block",
+        "statements": [
+          {
+            "type": "Assert",
+            "predicate": {
+              "type": "Comparison",
+              "op": ">",
+              "left": {
+                "type": "Var",
+                "name": "a"
+              },
+              "right": {
+                "type": "Int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "type": "Assign",
+            "target": "result",
+            "value": {
+              "type": "BinaryOp",
+              "op": "*",
+              "left": {
+                "type": "Var",
+                "name": "a"
+              },
+              "right": {
+                "type": "Int",
+                "value": 2
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -30,8 +30,22 @@ try {
     New-Item -ItemType Directory -Path $resultDirectory -Force | Out-Null
     Copy-Item -LiteralPath $sourceFile -Destination (Join-Path $resultDirectory "source.funny")
 
+    $classpathFile = Join-Path $repositoryRoot "target\dependency-classpath.txt"
+
+    & mvn -q dependency:build-classpath "-Dmdep.outputFile=$classpathFile"
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to build dependency classpath"
+    }
+
+    $dependencies = (Get-Content $classpathFile -Raw).Trim()
+    $javaClasspath = "target/classes;$dependencies"
+
     $compilerLog = Join-Path $resultDirectory "compiler_output.txt"
-    & java -cp target/classes Main $sourceFile --show=all *> $compilerLog
+
+    & java -cp $javaClasspath Main $sourceFile --show=all *> $compilerLog
+
+
     $compileExitCode = $LASTEXITCODE
     if ($compileExitCode -ne 0) {
         throw "Funny compilation failed with exit code $compileExitCode. See compiler_output.txt."
@@ -53,9 +67,9 @@ if (!String.valueOf(actual).equals("$Expected")) {
 /exit
 "@
     [System.IO.File]::WriteAllText(
-        $jshellFile,
-        $jshellSource,
-        [System.Text.UTF8Encoding]::new($false)
+            $jshellFile,
+            $jshellSource,
+            [System.Text.UTF8Encoding]::new($false)
     )
 
     & jshell --class-path $resultDirectory --feedback silent $jshellFile *> $jshellLog
@@ -66,8 +80,8 @@ if (!String.valueOf(actual).equals("$Expected")) {
     }
 
     $resultLine = Get-Content -LiteralPath $jshellLog |
-        Where-Object { $_ -match "^RESULT=" } |
-        Select-Object -Last 1
+            Where-Object { $_ -match "^RESULT=" } |
+            Select-Object -Last 1
     if (!$resultLine) {
         throw "JShell did not return RESULT=. See runtime_output.txt."
     }

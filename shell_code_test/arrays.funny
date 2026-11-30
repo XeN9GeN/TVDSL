@@ -1,5 +1,0 @@
-function main(a: int[]) returns result: int {
-    x = a[0];
-    y = a[1];
-    result = x + y;
-}

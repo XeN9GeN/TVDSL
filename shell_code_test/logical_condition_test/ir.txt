@@ -1,0 +1,13 @@
+Function main(a, b) returns result:
+if a > 0 goto L4
+goto L2
+L L4
+if b > 0 goto L1
+goto L2
+L L1
+result = 1
+goto L3
+L L2
+result = 0
+L L3
+Return result

@@ -1,0 +1,15 @@
+B0 [B0]:
+  Function copyArray(a) returns result:
+  result = a
+  Return result
+  successors: none
+
+B1 [B1]:
+  Function main(a, i, v) returns result:
+  $t1 = call copyArray, a
+  tmp = $t1
+  tmp[i] = v
+  result = tmp
+  Return result
+  successors: none
+

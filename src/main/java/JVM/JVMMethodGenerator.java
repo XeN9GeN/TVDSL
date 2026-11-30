@@ -94,6 +94,11 @@ public class JVMMethodGenerator implements Opcodes {
                 String target = callMatcher.group(1);
                 String functionName = callMatcher.group(2);
 
+                if (functionName.equals("length")) {
+                    variableTypes.put(target, "int");
+                    continue;
+                }
+
                 String descriptor = functionDescriptors.get(functionName);
 
                 if (descriptor == null) {

@@ -1,0 +1,19 @@
+Conflict graph:
+  $t1 -> n, previous
+  $t2 -> n, partial, previous
+  $t3 -> n, partial, result
+  $t4 -> n, result
+  n -> $t1, $t2, $t3, $t4, partial, previous
+  partial -> $t2, $t3, n
+  previous -> $t1, $t2, n
+  result -> $t3, $t4
+
+Greedy coloring:
+  $t1 -> color 1
+  $t2 -> color 1
+  $t3 -> color 1
+  $t4 -> color 1
+  n -> color 0
+  partial -> color 2
+  previous -> color 2
+  result -> color 0

@@ -1,0 +1,4 @@
+Function main(a, i) returns result:
+$t1 = a[i]
+result = $t1
+Return result

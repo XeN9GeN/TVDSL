@@ -1,0 +1,16 @@
+Block B0:
+  a: [1, 1]
+  b: [1, 1]
+Block B1:
+Block B2:
+  $t1: [1, 2]
+  a: [1, 1]
+  b: [1, 1]
+  result: [2, 2]
+Block B3:
+  $t2: [1, 2]
+  a: [1, 1]
+  b: [1, 1]
+  result: [2, 2]
+Block B4:
+  result: [1, 1]

@@ -1,0 +1,5 @@
+Function main(a) returns result:
+$t1 = -a
+$t2 = $t1 + 10
+result = $t2
+Return result

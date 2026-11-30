@@ -1,0 +1,30 @@
+B0 [B0]:
+  Function main(n) returns result:
+  i = 0
+  sum = 0
+  successors: B1 [L1]
+
+B1 [L1]:
+  L L1
+  if i < n goto L2
+  successors: B3 [L2], B2 [B2]
+
+B2 [B2]:
+  goto L3
+  successors: B4 [L3]
+
+B3 [L2]:
+  L L2
+  $t1 = sum + i
+  sum = $t1
+  $t2 = i + 1
+  i = $t2
+  goto L1
+  successors: B1 [L1]
+
+B4 [L3]:
+  L L3
+  result = sum
+  Return result
+  successors: none
+

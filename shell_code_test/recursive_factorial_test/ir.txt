@@ -1,0 +1,19 @@
+Function factorial(n) returns result:
+if n <= 1 goto L1
+goto L2
+L L1
+result = 1
+goto L3
+L L2
+$t1 = n - 1
+previous = $t1
+$t2 = call factorial, previous
+partial = $t2
+$t3 = n * partial
+result = $t3
+L L3
+Return result
+Function main(n) returns result:
+$t4 = call factorial, n
+result = $t4
+Return result

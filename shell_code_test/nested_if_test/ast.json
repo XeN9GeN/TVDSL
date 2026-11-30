@@ -1,0 +1,74 @@
+{
+  "functions": [
+    {
+      "type": "Function",
+      "name": "main",
+      "params": [{"name": "a", "type": "int"}, {"name": "b", "type": "int"}],
+      "returns": [{"name": "result", "type": "int"}],
+      "requires": null,
+      "ensures": null,
+      "body": {
+        "type": "Block",
+        "statements": [
+          {
+            "type": "If",
+            "condition": {
+              "type": "Comparison",
+              "op": ">",
+              "left": {
+                "type": "Var",
+                "name": "a"
+              },
+              "right": {
+                "type": "Var",
+                "name": "b"
+              }
+            },
+            "thenBranch": {
+              "type": "Block",
+              "statements": [
+                {
+                  "type": "Assign",
+                  "target": "result",
+                  "value": {
+                    "type": "BinaryOp",
+                    "op": "-",
+                    "left": {
+                      "type": "Var",
+                      "name": "a"
+                    },
+                    "right": {
+                      "type": "Var",
+                      "name": "b"
+                    }
+                  }
+                }
+              ]
+            },
+            "elseBranch": {
+              "type": "Block",
+              "statements": [
+                {
+                  "type": "Assign",
+                  "target": "result",
+                  "value": {
+                    "type": "BinaryOp",
+                    "op": "-",
+                    "left": {
+                      "type": "Var",
+                      "name": "b"
+                    },
+                    "right": {
+                      "type": "Var",
+                      "name": "a"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

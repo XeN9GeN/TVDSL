@@ -1,0 +1,7 @@
+function doubleValue(x: int) returns result: int {
+    result = x * 2;
+}
+function main(a: int) returns result: int {
+    tmp = doubleValue(a);
+    result = tmp + 1;
+}

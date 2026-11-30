@@ -1,0 +1,29 @@
+{
+  "functions": [
+    {
+      "type": "Function",
+      "name": "main",
+      "params": [{"name": "a", "type": "int[]"}, {"name": "i", "type": "int"}],
+      "returns": [{"name": "result", "type": "int"}],
+      "requires": null,
+      "ensures": null,
+      "body": {
+        "type": "Block",
+        "statements": [
+          {
+            "type": "Assign",
+            "target": "result",
+            "value": {
+              "type": "ArrayAccess",
+              "arrayName": "a",
+              "index": {
+                "type": "Var",
+                "name": "i"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

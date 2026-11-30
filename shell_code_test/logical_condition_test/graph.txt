@@ -1,0 +1,9 @@
+Conflict graph:
+  a -> 
+  b -> 
+  result -> 
+
+Greedy coloring:
+  a -> color 0
+  b -> color 0
+  result -> color 0

@@ -1,7 +1,0 @@
-function twice(x: int) returns r: int {
-     r = x * 2;
-}
-
-function main(a: int) returns result: int {
-     result = twice(a);
-}

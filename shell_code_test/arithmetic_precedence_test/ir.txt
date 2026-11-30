@@ -1,0 +1,5 @@
+Function main(a) returns result:
+$t1 = 2 * 3
+$t2 = a + $t1
+result = $t2
+Return result

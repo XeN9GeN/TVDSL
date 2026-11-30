@@ -1,0 +1,117 @@
+{
+  "functions": [
+    {
+      "type": "Function",
+      "name": "addOne",
+      "params": [{"name": "x", "type": "int"}],
+      "returns": [{"name": "result", "type": "int"}],
+      "requires": null,
+      "ensures": null,
+      "body": {
+        "type": "Block",
+        "statements": [
+          {
+            "type": "Assign",
+            "target": "result",
+            "value": {
+              "type": "BinaryOp",
+              "op": "+",
+              "left": {
+                "type": "Var",
+                "name": "x"
+              },
+              "right": {
+                "type": "Int",
+                "value": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Function",
+      "name": "twice",
+      "params": [{"name": "x", "type": "int"}],
+      "returns": [{"name": "result", "type": "int"}],
+      "requires": null,
+      "ensures": null,
+      "body": {
+        "type": "Block",
+        "statements": [
+          {
+            "type": "Assign",
+            "target": "result",
+            "value": {
+              "type": "BinaryOp",
+              "op": "*",
+              "left": {
+                "type": "Var",
+                "name": "x"
+              },
+              "right": {
+                "type": "Int",
+                "value": 2
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Function",
+      "name": "main",
+      "params": [{"name": "a", "type": "int"}],
+      "returns": [{"name": "result", "type": "int"}],
+      "requires": null,
+      "ensures": null,
+      "body": {
+        "type": "Block",
+        "statements": [
+          {
+            "type": "Assign",
+            "target": "first",
+            "value": {
+              "type": "FuncCall",
+              "functionName": "addOne",
+              "args": [
+                {
+                  "type": "Var",
+                  "name": "a"
+                }
+              ]
+            }
+          },
+          {
+            "type": "Assign",
+            "target": "second",
+            "value": {
+              "type": "FuncCall",
+              "functionName": "twice",
+              "args": [
+                {
+                  "type": "Var",
+                  "name": "first"
+                }
+              ]
+            }
+          },
+          {
+            "type": "Assign",
+            "target": "result",
+            "value": {
+              "type": "FuncCall",
+              "functionName": "addOne",
+              "args": [
+                {
+                  "type": "Var",
+                  "name": "second"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

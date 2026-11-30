@@ -1,0 +1,25 @@
+B0 [B0]:
+  Function addOne(x) returns result:
+  $t1 = x + 1
+  result = $t1
+  Return result
+  successors: none
+
+B1 [B1]:
+  Function twice(x) returns result:
+  $t2 = x * 2
+  result = $t2
+  Return result
+  successors: none
+
+B2 [B2]:
+  Function main(a) returns result:
+  $t3 = call addOne, a
+  first = $t3
+  $t4 = call twice, first
+  second = $t4
+  $t5 = call addOne, second
+  result = $t5
+  Return result
+  successors: none
+

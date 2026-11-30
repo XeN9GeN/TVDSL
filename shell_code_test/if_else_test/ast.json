@@ -1,0 +1,62 @@
+{
+  "functions": [
+    {
+      "type": "Function",
+      "name": "main",
+      "params": [{"name": "a", "type": "int"}],
+      "returns": [{"name": "result", "type": "int"}],
+      "requires": null,
+      "ensures": null,
+      "body": {
+        "type": "Block",
+        "statements": [
+          {
+            "type": "If",
+            "condition": {
+              "type": "Comparison",
+              "op": ">",
+              "left": {
+                "type": "Var",
+                "name": "a"
+              },
+              "right": {
+                "type": "Int",
+                "value": 0
+              }
+            },
+            "thenBranch": {
+              "type": "Block",
+              "statements": [
+                {
+                  "type": "Assign",
+                  "target": "result",
+                  "value": {
+                    "type": "Var",
+                    "name": "a"
+                  }
+                }
+              ]
+            },
+            "elseBranch": {
+              "type": "Block",
+              "statements": [
+                {
+                  "type": "Assign",
+                  "target": "result",
+                  "value": {
+                    "type": "UnaryOp",
+                    "op": "-",
+                    "expr": {
+                      "type": "Var",
+                      "name": "a"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

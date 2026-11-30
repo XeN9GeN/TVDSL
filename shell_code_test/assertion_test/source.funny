@@ -1,0 +1,4 @@
+function main(a: int) returns result: int {
+    assert a > 0;
+    result = a * 2;
+}

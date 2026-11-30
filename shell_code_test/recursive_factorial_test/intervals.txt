@@ -1,0 +1,19 @@
+Block B0:
+  n: [1, 1]
+Block B1:
+Block B2:
+  result: [1, 1]
+Block B3:
+  $t1: [1, 2]
+  $t2: [3, 4]
+  $t3: [5, 6]
+  n: [1, 5]
+  partial: [4, 5]
+  previous: [2, 3]
+  result: [6, 6]
+Block B4:
+  result: [1, 1]
+Block B5:
+  $t4: [1, 2]
+  n: [1, 1]
+  result: [2, 3]
