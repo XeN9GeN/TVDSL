@@ -1,0 +1,1 @@
+& (Join-Path $PSScriptRoot "run_single_test.ps1") -Name "maximum_subarray" -Invocation 'Class.forName("FunnyProgram").getMethod("main", int[].class, int.class).invoke(null, (Object) new int[] {-2, 1, -3, 4, -1, 2, 1, -5, 4}, 9)' -Expected "6"

@@ -1,0 +1,17 @@
+function gcd(a: int, b: int) returns result: int {
+    x = a;
+    y = b;
+
+    while (x != y) {
+        if (x > y) {
+            x = x - y;
+        } else {
+            y = y - x;
+        }
+    }
+
+    result = x;
+}
+function main(a: int, b: int) returns result: int {
+    result = gcd(a, b);
+}

@@ -1,0 +1,1 @@
+& (Join-Path $PSScriptRoot "run_single_test.ps1") -Name "weighted_array_score" -Invocation 'Class.forName("FunnyProgram").getMethod("main", int[].class, int.class, int.class).invoke(null, (Object) new int[] {5, 1, 7, 3, 9}, 5, 3)' -Expected "71"
