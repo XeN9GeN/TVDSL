@@ -1,0 +1,1 @@
+& (Join-Path $PSScriptRoot "run_single_test.ps1") -Name "array_length" -Invocation 'Class.forName("FunnyProgram").getMethod("main", int[].class).invoke(null, (Object) new int[] {2, 4, 6})' -Expected "3"

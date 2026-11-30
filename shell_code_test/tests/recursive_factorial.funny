@@ -1,0 +1,12 @@
+function factorial(n: int) returns result: int {
+    if (n <= 1) {
+        result = 1;
+    } else {
+        previous = n - 1;
+        partial = factorial(previous);
+        result = n * partial;
+    }
+}
+function main(n: int) returns result: int {
+    result = factorial(n);
+}
