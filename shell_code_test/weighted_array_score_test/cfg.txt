@@ -1,0 +1,62 @@
+B0 [B0]:
+  Function weightedContribution(value, index, threshold) returns contribution:
+  if value > threshold goto L1
+  successors: B2 [L1], B1 [B1]
+
+B1 [B1]:
+  goto L2
+  successors: B3 [L2]
+
+B2 [L1]:
+  L L1
+  $t1 = index + 1
+  position = $t1
+  $t2 = value * position
+  contribution = $t2
+  goto L3
+  successors: B4 [L3]
+
+B3 [L2]:
+  L L2
+  contribution = 0
+  successors: B4 [L3]
+
+B4 [L3]:
+  L L3
+  Return contribution
+  successors: none
+
+B5 [B5]:
+  Function main(data, count, threshold) returns result:
+  i = 0
+  total = 0
+  successors: B6 [L4]
+
+B6 [L4]:
+  L L4
+  if i < count goto L5
+  successors: B8 [L5], B7 [B7]
+
+B7 [B7]:
+  goto L6
+  successors: B9 [L6]
+
+B8 [L5]:
+  L L5
+  $t3 = data[i]
+  value = $t3
+  $t4 = call weightedContribution, value, i, threshold
+  contribution = $t4
+  $t5 = total + contribution
+  total = $t5
+  $t6 = i + 1
+  i = $t6
+  goto L4
+  successors: B6 [L4]
+
+B9 [L6]:
+  L L6
+  result = total
+  Return result
+  successors: none
+

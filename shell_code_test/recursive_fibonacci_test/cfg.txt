@@ -1,0 +1,41 @@
+B0 [B0]:
+  Function fibonacci(n) returns result:
+  if n <= 1 goto L1
+  successors: B2 [L1], B1 [B1]
+
+B1 [B1]:
+  goto L2
+  successors: B3 [L2]
+
+B2 [L1]:
+  L L1
+  result = n
+  goto L3
+  successors: B4 [L3]
+
+B3 [L2]:
+  L L2
+  $t1 = n - 1
+  leftIndex = $t1
+  $t2 = n - 2
+  rightIndex = $t2
+  $t3 = call fibonacci, leftIndex
+  left = $t3
+  $t4 = call fibonacci, rightIndex
+  right = $t4
+  $t5 = left + right
+  result = $t5
+  successors: B4 [L3]
+
+B4 [L3]:
+  L L3
+  Return result
+  successors: none
+
+B5 [B5]:
+  Function main(n) returns result:
+  $t6 = call fibonacci, n
+  result = $t6
+  Return result
+  successors: none
+

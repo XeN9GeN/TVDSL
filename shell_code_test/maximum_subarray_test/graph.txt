@@ -1,0 +1,31 @@
+Conflict graph:
+  $t1 -> current, data
+  $t2 -> best, data
+  $t3 -> data, i, value
+  $t4 -> current, extended, value
+  $t5 -> i
+  $t6 -> count, data, result
+  best -> $t2, current, result
+  count -> $t6, data, i
+  current -> $t1, $t4, best, data, extended, value
+  data -> $t1, $t2, $t3, $t6, count, current, i
+  extended -> $t4, current, value
+  i -> $t3, $t5, count, data
+  result -> $t6, best
+  value -> $t3, $t4, current, extended
+
+Greedy coloring:
+  $t1 -> color 2
+  $t2 -> color 1
+  $t3 -> color 2
+  $t4 -> color 2
+  $t5 -> color 0
+  $t6 -> color 1
+  best -> color 0
+  count -> color 2
+  current -> color 1
+  data -> color 0
+  extended -> color 3
+  i -> color 1
+  result -> color 2
+  value -> color 0

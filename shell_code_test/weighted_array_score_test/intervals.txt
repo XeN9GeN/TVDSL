@@ -1,0 +1,36 @@
+Block B0:
+  threshold: [1, 1]
+  value: [1, 1]
+Block B1:
+Block B2:
+  $t1: [1, 2]
+  $t2: [3, 4]
+  contribution: [4, 4]
+  index: [1, 1]
+  position: [2, 3]
+  value: [3, 3]
+Block B3:
+  contribution: [1, 1]
+Block B4:
+  contribution: [1, 1]
+Block B5:
+  i: [1, 1]
+  total: [2, 2]
+Block B6:
+  count: [1, 1]
+  i: [1, 1]
+Block B7:
+Block B8:
+  $t3: [1, 2]
+  $t4: [3, 4]
+  $t5: [5, 6]
+  $t6: [7, 8]
+  contribution: [4, 5]
+  data: [1, 1]
+  i: [1, 7]
+  threshold: [3, 3]
+  total: [5, 5]
+  value: [2, 3]
+Block B9:
+  result: [1, 2]
+  total: [1, 1]

@@ -1,0 +1,30 @@
+Block B0:
+  a: [1, 1]
+  b: [2, 2]
+  x: [1, 1]
+  y: [2, 2]
+Block B1:
+  x: [1, 1]
+  y: [1, 1]
+Block B2:
+Block B3:
+  x: [1, 1]
+  y: [1, 1]
+Block B4:
+Block B5:
+  $t1: [1, 2]
+  x: [1, 1]
+  y: [1, 1]
+Block B6:
+  $t2: [1, 2]
+  x: [1, 1]
+  y: [1, 1]
+Block B7:
+Block B8:
+  result: [1, 2]
+  x: [1, 1]
+Block B9:
+  $t3: [1, 2]
+  a: [1, 1]
+  b: [1, 1]
+  result: [2, 3]

@@ -1,0 +1,35 @@
+Conflict graph:
+  $t1 -> count, high
+  $t3 -> $t4, high, low
+  $t4 -> $t3, middle
+  $t5 -> current, data, middle
+  $t6 -> low, middle
+  $t7 -> high, middle
+  $t8 -> count, data, result, target
+  count -> $t1, $t8, data, target
+  current -> $t5, target
+  data -> $t5, $t8, count, middle, target
+  found -> 
+  high -> $t1, $t3, $t7, low
+  low -> $t3, $t6, high
+  middle -> $t4, $t5, $t6, $t7, data, result
+  result -> $t8, middle
+  target -> $t8, count, current, data
+
+Greedy coloring:
+  $t1 -> color 1
+  $t3 -> color 1
+  $t4 -> color 2
+  $t5 -> color 2
+  $t6 -> color 1
+  $t7 -> color 1
+  $t8 -> color 2
+  count -> color 0
+  current -> color 0
+  data -> color 1
+  found -> color 0
+  high -> color 0
+  low -> color 2
+  middle -> color 0
+  result -> color 1
+  target -> color 3

@@ -1,0 +1,39 @@
+Function maxSubarray(data, count) returns result:
+$t1 = data[0]
+current = $t1
+$t2 = data[0]
+best = $t2
+i = 1
+L L1
+if i < count goto L2
+goto L3
+L L2
+$t3 = data[i]
+value = $t3
+$t4 = current + value
+extended = $t4
+if value > extended goto L4
+goto L5
+L L4
+current = value
+goto L6
+L L5
+current = extended
+L L6
+if current > best goto L7
+goto L8
+L L7
+best = current
+goto L9
+L L8
+L L9
+$t5 = i + 1
+i = $t5
+goto L1
+L L3
+result = best
+Return result
+Function main(data, count) returns result:
+$t6 = call maxSubarray, data, count
+result = $t6
+Return result

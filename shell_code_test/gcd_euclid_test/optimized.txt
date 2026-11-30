@@ -1,0 +1,55 @@
+B0 [B0]:
+  Function gcd(a, b) returns result:
+  x = a
+  y = b
+  successors: B1 [L1]
+
+B1 [L1]:
+  L L1
+  if x != y goto L2
+  successors: B3 [L2], B2 [B2]
+
+B2 [B2]:
+  goto L3
+  successors: B8 [L3]
+
+B3 [L2]:
+  L L2
+  if x > y goto L4
+  successors: B5 [L4], B4 [B4]
+
+B4 [B4]:
+  goto L5
+  successors: B6 [L5]
+
+B5 [L4]:
+  L L4
+  $t1 = x - y
+  x = $t1
+  goto L6
+  successors: B7 [L6]
+
+B6 [L5]:
+  L L5
+  $t2 = y - x
+  y = $t2
+  successors: B7 [L6]
+
+B7 [L6]:
+  L L6
+  goto L1
+  successors: B1 [L1]
+
+B8 [L3]:
+  L L3
+  result = x
+  Return result
+  successors: none
+
+B9 [B9]:
+  Function main(a, b) returns result:
+  $t3 = call gcd, a, b
+  result = $t3
+  Return result
+  successors: none
+
