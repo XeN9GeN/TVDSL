@@ -140,6 +140,9 @@ public class JVMInstructionGenerator implements Opcodes {
         }
 
         emitLoadOperand(expression);
+        if (variables.getType(target).equals("int[]")) {
+            emitArrayCopy();
+        }
         emitStore(target);
     }
 
@@ -168,9 +171,14 @@ public class JVMInstructionGenerator implements Opcodes {
 
     private void generateArrayWrite(String array, String index, String value) {
         emitLoadOperand(array);
+        emitArrayCopy();
+
+        visitor.visitInsn(DUP);
         emitLoadOperand(index);
         emitLoadOperand(value);
         visitor.visitInsn(IASTORE);
+
+        emitStore(array);
     }
 
     private void generateFunctionCall(String target, String expression) {
@@ -205,7 +213,9 @@ public class JVMInstructionGenerator implements Opcodes {
         if (returnType.getSort() == Type.VOID) {
             throw new IllegalArgumentException("Function has no return value: " + functionName);
         }
-
+        if (returnType.getDescriptor().equals("[I")) {
+            emitArrayCopy();
+        }
         emitStore(target);
     }
 
@@ -351,6 +361,13 @@ public class JVMInstructionGenerator implements Opcodes {
         }
     }
 
+    private void emitArrayCopy() {
+        visitor.visitInsn(DUP);
+        visitor.visitInsn(ARRAYLENGTH);
+
+        visitor.visitMethodInsn(INVOKESTATIC, "java/util/Arrays", "copyOf", "([II)[I", false
+        );
+    }
 
     private Label getLabel(String name) {
         Label label = labels.get(name);

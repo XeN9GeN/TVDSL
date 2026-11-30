@@ -26,42 +26,51 @@ public class Main {
     private static int run(String[] args) {
         try {
             CliOptions options = parseArguments(args);
+
             if (options.help()) {
                 printUsage();
                 return 0;
             }
 
             if (!Files.isRegularFile(options.source())) {
-                throw new IllegalArgumentException(
-                        "Файл не найден или не является обычным файлом: " + options.source());
+                throw new IllegalArgumentException("Файл не найден или не является обычным файлом: " + options.source());
             }
 
             String source = Files.readString(options.source(), StandardCharsets.UTF_8);
+
             CompilationResult result = new FunnyCompiler().compile(source);
             Map<String, String> artifacts = createArtifacts(result);
 
             Path outputDirectory = Path.of("output").resolve(outputName(options.source()));
+
             Files.createDirectories(outputDirectory);
+
             for (Map.Entry<String, String> artifact : artifacts.entrySet()) {
-                Files.writeString(
-                        outputDirectory.resolve(artifact.getKey()),
-                        artifact.getValue(),
-                        StandardCharsets.UTF_8);
+                Files.writeString(outputDirectory.resolve(artifact.getKey()), artifact.getValue(), StandardCharsets.UTF_8);
             }
+
+            Path classFile = outputDirectory.resolve(FunnyCompiler.JVM_CLASS_NAME + ".class");
+
+            Files.write(classFile, result.jvmBytecode());
 
             for (String section : SHOW_ORDER) {
                 if (options.show().contains(section)) {
                     String output = artifacts.get(fileNameFor(section));
+
                     System.out.println("===== " + section.toUpperCase() + " =====");
                     System.out.print(output);
+
                     if (!output.endsWith("\n")) {
                         System.out.println();
                     }
                 }
             }
 
+            System.out.println("JVM-класс сохранён: " + classFile);
             System.out.println("Результаты сохранены в: " + outputDirectory);
+
             return 0;
+
         } catch (Exception e) {
             System.err.println("Ошибка: " + e.getMessage());
             return 1;
@@ -80,11 +89,15 @@ public class Main {
                 if (show != null) {
                     throw new IllegalArgumentException("Параметр --show указан несколько раз");
                 }
+
                 show = parseShowValue(arg.substring("--show=".length()));
+
             } else if (arg.startsWith("-")) {
                 throw new IllegalArgumentException("Неизвестный параметр: " + arg);
+
             } else if (source == null) {
                 source = Path.of(arg);
+
             } else {
                 throw new IllegalArgumentException("Указано несколько входных файлов");
             }
@@ -93,12 +106,15 @@ public class Main {
         if (help) {
             return new CliOptions(source, Set.of(), true);
         }
+
         if (source == null) {
             throw new IllegalArgumentException("Не указан входной файл");
         }
+
         if (show == null) {
             show = new LinkedHashSet<>(SHOW_ORDER);
         }
+
         return new CliOptions(source, show, false);
     }
 
@@ -106,41 +122,44 @@ public class Main {
         if (value.equals("all")) {
             return new LinkedHashSet<>(SHOW_ORDER);
         }
+
         if (value.equals("none")) {
             return Set.of();
         }
 
         Set<String> result = new LinkedHashSet<>();
+
         for (String item : value.split(",")) {
             String section = item.trim();
+
             if (!SHOW_ORDER.contains(section)) {
-                throw new IllegalArgumentException(
-                        "Неизвестная секция вывода: " + section
-                                + ". Допустимые значения: all, none, "
-                                + String.join(", ", SHOW_ORDER));
+                throw new IllegalArgumentException("Неизвестная секция вывода: " + section);
             }
+
             result.add(section);
         }
+
         if (result.isEmpty()) {
             throw new IllegalArgumentException("Список --show не должен быть пустым");
         }
+
         return result;
     }
 
-    private static Map<String, String> createArtifacts(CompilationResult result) {
+    private static Map<String, String> createArtifacts(
+            CompilationResult result) {
+
         Map<String, String> artifacts = new LinkedHashMap<>();
 
-        artifacts.put("tokens.txt", result.tokens().stream()
-                .map(Token::toString)
+        artifacts.put("tokens.txt", result.tokens().stream().map(Token::toString)
                 .collect(Collectors.joining("\n", "", "\n")));
+
         artifacts.put("ast.json", result.astJson());
         artifacts.put("ir.txt", String.join("\n", result.ir()) + "\n");
         artifacts.put("cfg.txt", FunnyCompiler.formatCfg(result.cfg()));
         artifacts.put("optimized.txt", FunnyCompiler.formatCfg(result.optimizedCfg()));
-        artifacts.put("intervals.txt",
-                FunnyCompiler.formatIntervals(result.intervals()));
-        artifacts.put("graph.txt",
-                FunnyCompiler.formatGraph(result.conflictGraph(), result.colors()));
+        artifacts.put("intervals.txt", FunnyCompiler.formatIntervals(result.intervals()));
+        artifacts.put("graph.txt", FunnyCompiler.formatGraph(result.conflictGraph(), result.colors()));
 
         return artifacts;
     }
@@ -161,6 +180,7 @@ public class Main {
     private static String outputName(Path source) {
         String fileName = source.getFileName().toString();
         int extension = fileName.lastIndexOf('.');
+
         return extension > 0 ? fileName.substring(0, extension) : fileName;
     }
 
@@ -182,8 +202,6 @@ public class Main {
 
                 Несколько секций можно перечислить через запятую:
                   --show=tokens,ast,ir
-
-                Все результаты сохраняются в output/<имя-файла>/.
                 """);
     }
 
