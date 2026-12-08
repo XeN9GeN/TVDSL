@@ -649,6 +649,9 @@ public class FunnyHW4Test {
         assertTrue(optimizedCode.contains("Return L1"));
         assertTrue(optimizedCode.stream().anyMatch(line -> line.startsWith("L1 = ")));
 
+        FunnyCompiler.CompilationResult compilerResult = new FunnyCompiler().compile(source);
+        assertTrue(compilerResult.conflictGraph().containsKey("L1"));
+
         Class<?> beforeClass = MethodHandles.lookup().defineClass(
                 new JVMGenerator("HW4L1Before").generate(ast, irCode));
         Class<?> afterClass = MethodHandles.lookup().defineClass(
