@@ -1,5 +1,6 @@
 import AST.Nodes.ProgramNode;
 import AST.ParserFunny;
+import Compiler.FunnyCompiler;
 import DFA.DFAAutomaton;
 import HW3.CheckAnalyzer;
 import HW4.Blocks.Block;
@@ -11,11 +12,14 @@ import HW4.Optimizations.LDCE;
 import HW4.Optimizations.Optimizer;
 import HW4.Optimizations.SimplifyAlgem;
 import lexer.FunnyLexer;
+import JVM.JVMGenerator;
 import org.junit.jupiter.api.Test;
 import HW4.LifeInterval;
 import HW4.GreedyGraph;
 
 import java.util.*;
+import java.lang.invoke.MethodHandles;
+import java.lang.reflect.InvocationTargetException;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -517,5 +521,252 @@ public class FunnyHW4Test {
         assertFalse(intervals.containsKey("main"));
         assertFalse(intervals.containsKey("returns"));
         assertFalse(intervals.containsKey("Return"));
+    }
+
+    @Test
+    public void testDCEKeepsDivisionByZeroExceptionBeforeAndAfterOptimization() throws Exception {
+        String source = """
+                function main(z: int) returns r: int {
+                    r = 1 / z;
+                    r = 7;
+                }
+                """;
+
+        ParserFunny parser = new ParserFunny(new FunnyLexer(automaton).tokenize(source));
+        ProgramNode ast = parser.parseProgram();
+        CheckAnalyzer analyzer = new CheckAnalyzer();
+        analyzer.analyze(ast);
+        assertTrue(parser.errors.isEmpty());
+        assertTrue(analyzer.getErrors().isEmpty());
+
+        IRGeneration irGen = new IRGeneration(ast);
+        irGen.generateProgram(ast);
+        List<String> irCode = irGen.getGeneratedCode();
+
+        List<Block> optimizedBlocks = CFGBlocks.buildCFG(irCode);
+        new Optimizer().optimize(optimizedBlocks, true, true, true, Set.of());
+        List<String> optimizedCode = new ArrayList<>();
+        for (Block block : optimizedBlocks) {
+            optimizedCode.addAll(block.label_body);
+        }
+
+        assertTrue(irCode.stream().anyMatch(line -> line.contains(" / ")));
+        assertTrue(optimizedCode.stream().anyMatch(line -> line.contains(" / ")));
+
+        Class<?> beforeClass = MethodHandles.lookup().defineClass(
+                new JVMGenerator("HW4DivisionBefore").generate(ast, irCode));
+        Class<?> afterClass = MethodHandles.lookup().defineClass(
+                new JVMGenerator("HW4DivisionAfter").generate(ast, optimizedCode));
+
+        InvocationTargetException beforeException = assertThrows(
+                InvocationTargetException.class,
+                () -> beforeClass.getMethod("main", int.class).invoke(null, 0));
+        InvocationTargetException afterException = assertThrows(
+                InvocationTargetException.class,
+                () -> afterClass.getMethod("main", int.class).invoke(null, 0));
+
+        assertInstanceOf(ArithmeticException.class, beforeException.getCause());
+        assertInstanceOf(ArithmeticException.class, afterException.getCause());
+        assertEquals(7, beforeClass.getMethod("main", int.class).invoke(null, 2));
+        assertEquals(7, afterClass.getMethod("main", int.class).invoke(null, 2));
+    }
+
+    @Test
+    public void testDCEKeepsArrayReadExceptionBeforeAndAfterOptimization() throws Exception {
+        String source = """
+                function main(a: int[]) returns r: int {
+                    r = a[1];
+                    r = 7;
+                }
+                """;
+
+        ParserFunny parser = new ParserFunny(new FunnyLexer(automaton).tokenize(source));
+        ProgramNode ast = parser.parseProgram();
+        CheckAnalyzer analyzer = new CheckAnalyzer();
+        analyzer.analyze(ast);
+        assertTrue(parser.errors.isEmpty());
+        assertTrue(analyzer.getErrors().isEmpty());
+
+        IRGeneration irGen = new IRGeneration(ast);
+        irGen.generateProgram(ast);
+        List<String> irCode = irGen.getGeneratedCode();
+
+        List<Block> optimizedBlocks = CFGBlocks.buildCFG(irCode);
+        new Optimizer().optimize(optimizedBlocks, true, true, true, Set.of());
+        List<String> optimizedCode = new ArrayList<>();
+        for (Block block : optimizedBlocks) {
+            optimizedCode.addAll(block.label_body);
+        }
+
+        assertTrue(irCode.stream().anyMatch(line -> line.matches(".*= a\\[1\\]")));
+        assertTrue(optimizedCode.stream().anyMatch(line -> line.matches(".*= a\\[1\\]")));
+
+        Class<?> beforeClass = MethodHandles.lookup().defineClass(
+                new JVMGenerator("HW4ArrayReadBefore").generate(ast, irCode));
+        Class<?> afterClass = MethodHandles.lookup().defineClass(
+                new JVMGenerator("HW4ArrayReadAfter").generate(ast, optimizedCode));
+
+        InvocationTargetException beforeException = assertThrows(
+                InvocationTargetException.class,
+                () -> beforeClass.getMethod("main", int[].class).invoke(null, (Object) new int[]{3}));
+        InvocationTargetException afterException = assertThrows(
+                InvocationTargetException.class,
+                () -> afterClass.getMethod("main", int[].class).invoke(null, (Object) new int[]{3}));
+
+        assertInstanceOf(ArrayIndexOutOfBoundsException.class, beforeException.getCause());
+        assertInstanceOf(ArrayIndexOutOfBoundsException.class, afterException.getCause());
+        assertEquals(7, beforeClass.getMethod("main", int[].class).invoke(null, (Object) new int[]{3, 4}));
+        assertEquals(7, afterClass.getMethod("main", int[].class).invoke(null, (Object) new int[]{3, 4}));
+    }
+
+    @Test
+    public void testUserVariableNamedL1BeforeAndAfterOptimization() throws Exception {
+        String source = """
+                function main(a: int) returns L1: int {
+                    L1 = a + 1;
+                }
+                """;
+
+        ParserFunny parser = new ParserFunny(new FunnyLexer(automaton).tokenize(source));
+        ProgramNode ast = parser.parseProgram();
+        CheckAnalyzer analyzer = new CheckAnalyzer();
+        analyzer.analyze(ast);
+        assertTrue(parser.errors.isEmpty());
+        assertTrue(analyzer.getErrors().isEmpty());
+
+        IRGeneration irGen = new IRGeneration(ast);
+        irGen.generateProgram(ast);
+        List<String> irCode = irGen.getGeneratedCode();
+
+        List<Block> optimizedBlocks = CFGBlocks.buildCFG(irCode);
+        new Optimizer().optimize(optimizedBlocks, true, true, true, Set.of());
+        List<String> optimizedCode = new ArrayList<>();
+        for (Block block : optimizedBlocks) {
+            optimizedCode.addAll(block.label_body);
+        }
+
+        assertTrue(irCode.contains("Return L1"));
+        assertTrue(optimizedCode.contains("Return L1"));
+        assertTrue(optimizedCode.stream().anyMatch(line -> line.startsWith("L1 = ")));
+
+        Class<?> beforeClass = MethodHandles.lookup().defineClass(
+                new JVMGenerator("HW4L1Before").generate(ast, irCode));
+        Class<?> afterClass = MethodHandles.lookup().defineClass(
+                new JVMGenerator("HW4L1After").generate(ast, optimizedCode));
+
+        assertEquals(4, beforeClass.getMethod("main", int.class).invoke(null, 3));
+        assertEquals(4, afterClass.getMethod("main", int.class).invoke(null, 3));
+    }
+
+    @Test
+    public void testImplicationBeforeAndAfterOptimization() throws Exception {
+        String source = """
+                function main(a: int, b: int) returns r: int {
+                    if (a > 0 -> b > 0) {
+                        r = 1;
+                    } else {
+                        r = 0;
+                    }
+                }
+                """;
+
+        ParserFunny parser = new ParserFunny(new FunnyLexer(automaton).tokenize(source));
+        ProgramNode ast = parser.parseProgram();
+        CheckAnalyzer analyzer = new CheckAnalyzer();
+        analyzer.analyze(ast);
+        assertTrue(parser.errors.isEmpty());
+        assertTrue(analyzer.getErrors().isEmpty());
+
+        IRGeneration irGen = new IRGeneration(ast);
+        irGen.generateProgram(ast);
+        List<String> irCode = irGen.getGeneratedCode();
+
+        List<Block> optimizedBlocks = CFGBlocks.buildCFG(irCode);
+        new Optimizer().optimize(optimizedBlocks, true, true, true, Set.of());
+        List<String> optimizedCode = new ArrayList<>();
+        for (Block block : optimizedBlocks) {
+            optimizedCode.addAll(block.label_body);
+        }
+
+        assertTrue(irCode.stream().anyMatch(line -> line.matches("if a > 0 goto L\\d+")));
+        assertTrue(irCode.stream().anyMatch(line -> line.matches("if b > 0 goto L\\d+")));
+
+        Class<?> beforeClass = MethodHandles.lookup().defineClass(
+                new JVMGenerator("HW4ImpliesBefore").generate(ast, irCode));
+        Class<?> afterClass = MethodHandles.lookup().defineClass(
+                new JVMGenerator("HW4ImpliesAfter").generate(ast, optimizedCode));
+
+        assertEquals(0, beforeClass.getMethod("main", int.class, int.class).invoke(null, 1, -1));
+        assertEquals(0, afterClass.getMethod("main", int.class, int.class).invoke(null, 1, -1));
+        assertEquals(1, beforeClass.getMethod("main", int.class, int.class).invoke(null, -1, -1));
+        assertEquals(1, afterClass.getMethod("main", int.class, int.class).invoke(null, -1, -1));
+        assertEquals(1, beforeClass.getMethod("main", int.class, int.class).invoke(null, 1, 1));
+        assertEquals(1, afterClass.getMethod("main", int.class, int.class).invoke(null, 1, 1));
+    }
+
+    @Test
+    public void testCFGInterferenceAcrossBasicBlockBoundary() {
+        String source = """
+                function main(a: int, b: int) returns r: int {
+                    r = a + 1;
+                    if (b > 0) {
+                        r = r + 2;
+                    } else {
+                        r = r + 3;
+                    }
+                }
+                """;
+
+        FunnyCompiler.CompilationResult result = new FunnyCompiler().compile(source);
+
+        assertTrue(result.conflictGraph().containsKey("b"));
+        assertTrue(result.conflictGraph().get("b").contains("r"));
+        assertTrue(result.conflictGraph().get("r").contains("b"));
+        assertNotEquals(result.colors().get("b"), result.colors().get("r"));
+    }
+
+    @Test
+    public void testHW4SummaryMetricsBeforeAndAfterOptimization() {
+        String source = """
+                function main(a: int) returns r: int {
+                    unused = a * 7;
+                    r = a + 1;
+                }
+                """;
+
+        FunnyCompiler.CompilationResult result = new FunnyCompiler().compile(source);
+        List<String> optimizedCode = new ArrayList<>();
+        for (Block block : result.optimizedCfg()) {
+            optimizedCode.addAll(block.label_body);
+        }
+
+        long instructionsBefore = result.ir().stream()
+                .filter(line -> !line.startsWith("Function "))
+                .filter(line -> !line.startsWith("L "))
+                .count();
+        long instructionsAfter = optimizedCode.stream()
+                .filter(line -> !line.startsWith("Function "))
+                .filter(line -> !line.startsWith("L "))
+                .count();
+
+        Set<String> temporariesBefore = result.ir().stream()
+                .flatMap(line -> Arrays.stream(line.split("[^a-zA-Z0-9_$]+")))
+                .filter(name -> name.matches("\\$t\\d+"))
+                .collect(Collectors.toSet());
+        Set<String> temporariesAfter = optimizedCode.stream()
+                .flatMap(line -> Arrays.stream(line.split("[^a-zA-Z0-9_$]+")))
+                .filter(name -> name.matches("\\$t\\d+"))
+                .collect(Collectors.toSet());
+
+        long colors = result.colors().values().stream().distinct().count();
+
+        assertTrue(instructionsBefore > instructionsAfter);
+        assertTrue(temporariesBefore.size() > temporariesAfter.size());
+        assertTrue(colors > 0);
+
+        System.out.printf(
+                "HW4 metrics: instructions %d -> %d; temporaries %d -> %d; colors %d%n",
+                instructionsBefore, instructionsAfter,
+                temporariesBefore.size(), temporariesAfter.size(), colors);
     }
 }
