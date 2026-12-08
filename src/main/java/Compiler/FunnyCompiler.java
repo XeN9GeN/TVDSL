@@ -91,33 +91,11 @@ public final class FunnyCompiler {
 
         byte[] jvmBytecode = new JVMGenerator(JVM_CLASS_NAME).generate(ast, optimizedIR);
 
-        Map<Integer, Map<String, LifeInterval>> intervals = new HashMap<>();
-        List<Set<String>> liveSets = new ArrayList<>();
-
-        for (int blockIndex = 0; blockIndex < optimizedCfg.size(); blockIndex++) {
-
-            Block block = optimizedCfg.get(blockIndex);
-
-            Map<String, LifeInterval> blockIntervals = new LifeInterval(null, 0, 0).countLifenessTime(block, Set.of());
-
-            intervals.put(blockIndex, Map.copyOf(blockIntervals));
-
-            for (int instructionIndex = 0; instructionIndex < block.label_body.size(); instructionIndex++) {
-                Set<String> liveVariables = new HashSet<>();
-
-                for (LifeInterval interval : blockIntervals.values()) {
-                    if (interval.getStart() <= instructionIndex && interval.getEnd() >= instructionIndex) {
-                        liveVariables.add(interval.getVarName());
-                    }
-                }
-
-                liveSets.add(liveVariables);
-            }
-        }
+        LifeInterval.LivenessResult liveness = LifeInterval.analyzeCFG(optimizedCfg);
+        Map<Integer, Map<String, LifeInterval>> intervals = liveness.intervals();
 
         GreedyGraph graph = new GreedyGraph();
-        graph.buildGraph(liveSets);
-
+        graph.buildGraph(liveness.interferenceSets());
         Map<String, Set<String>> graphCopy = new HashMap<>();
 
         graph.getGraph().forEach((name, neighbors) -> graphCopy.put(name, Set.copyOf(neighbors)));
@@ -134,6 +112,8 @@ public final class FunnyCompiler {
                 Map.copyOf(graph.greedyColoring()),
                 jvmBytecode);
     }
+
+
 
     public static String formatCfg(List<Block> blocks) {
         StringBuilder result = new StringBuilder();

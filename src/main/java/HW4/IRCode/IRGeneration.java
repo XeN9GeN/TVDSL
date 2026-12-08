@@ -98,11 +98,22 @@ public class IRGeneration {
                     generateJump(logicalOpNode.right, true_L, false_L);
                 }
 
-                if (logicalOpNode.op.equals("or")){
+                else if (logicalOpNode.op.equals("or")){
                     String mid_L = basedInstructions.newLabel();
                     generateJump(logicalOpNode.left, true_L, mid_L);
                     basedInstructions.addToCode("L " + mid_L);
                     generateJump(logicalOpNode.right, true_L, false_L);
+                }
+
+                else if(logicalOpNode.op.equals("->")){
+                    String right_L = basedInstructions.newLabel();
+                    generateJump(logicalOpNode.left, right_L, true_L);
+                    basedInstructions.addToCode("L " + right_L);
+                    generateJump(logicalOpNode.right, true_L, false_L);
+                }
+
+                else{
+                    throw new IllegalStateException("Unknown logical operator: " + logicalOpNode.op);
                 }
             }
 

@@ -18,17 +18,17 @@ public class LDCE {
             String inst = block.label_body.get(i);
 
             if (inst.startsWith("if ")) {
-                extractVars(inst, live);
+                extractConditionVars(inst, live);
                 continue;
             }
 
             if (inst.startsWith("assert ") || inst.startsWith("assume ")) {
-                extractVars(inst, live);
+                extractVars(inst.substring(inst.indexOf(' ') + 1), live);
                 continue;
             }
 
             if (inst.startsWith("Return")) {
-                extractVars(inst, live);
+                extractVars(inst.substring("Return".length()), live);
                 continue;
             }
 
@@ -43,21 +43,19 @@ public class LDCE {
                     continue;
                 }
 
-                if (right.contains("call")) {
-                    live.remove(left);
-                    extractCallVars(right, live);
+                boolean resultIsLive = live.remove(left);//usable/call func/exception
+                boolean must_keep = resultIsLive || right.startsWith("call ") || mayThrow(right);
+                if(!must_keep){
+                    block.label_body.remove(i);
+                    changed = true;
                     continue;
                 }
 
-                if (!live.contains(left)) {
-                    block.label_body.remove(i);
-                    changed = true;
-                }
-                else {
-                    live.remove(left);
+                if (right.startsWith("call ")) {
+                    extractCallVars(right, live);
+                } else {
                     extractVars(right, live);
                 }
-
                 continue;
             }
 
@@ -75,13 +73,17 @@ public class LDCE {
 
     public static void updateLiveness(String inst, Set<String> live) {
         if (inst.startsWith("if ")) {
-            extractVars(inst, live);
+            extractConditionVars(inst, live);
             return;
         }
 
-        if (inst.startsWith("assert ") || inst.startsWith("assume ") ||
-                inst.startsWith("Return")) {
-            extractVars(inst, live);
+        if (inst.startsWith("assert ") || inst.startsWith("assume ")) {
+            extractVars(inst.substring(inst.indexOf(' ') + 1), live);
+            return;
+        }
+
+        if (inst.startsWith("Return")) {
+            extractVars(inst.substring("Return".length()), live);
             return;
         }
 
@@ -94,25 +96,17 @@ public class LDCE {
             if (left.contains("[")) {
                 extractVars(left, live);
                 extractVars(right, live);
-            }
-            else {
+            } else {
                 live.remove(left);
 
-                if (right.contains("call")) {
+                if (right.startsWith("call ")) {
                     extractCallVars(right, live);
-                }
-                else {
+                } else {
                     extractVars(right, live);
                 }
             }
         }
-        else if (!inst.startsWith("goto ") &&
-                !inst.startsWith("L ") &&
-                !inst.startsWith("Function ")) {
-            extractVars(inst, live);
-        }
     }
-
 
     private static void extractCallVars(String inst, Set<String> usedVars) {
         int callIndex = inst.indexOf("call");
@@ -137,7 +131,6 @@ public class LDCE {
 
         while (matcher.find()) {
             String token = matcher.group();
-            if (token.matches("^L\\d+$")) continue;
 
             if (token.equals("L") || token.equals("goto") ||
                     token.equals("if") || token.equals("call") ||
@@ -151,5 +144,25 @@ public class LDCE {
 
             usedVars.add(token);
         }
+    }
+
+    private static void extractConditionVars(String instruction, Set<String> usedVars) {
+        String condition = instruction.substring("if ".length()).trim();
+        int gotoIndex = condition.lastIndexOf(" goto ");
+
+        if (gotoIndex >= 0) {
+            condition = condition.substring(0, gotoIndex);
+        }
+
+        extractVars(condition, usedVars);
+    }
+
+
+    private static final Pattern THROWING_OPERATOR = Pattern.compile("\\s[/%]\\s");
+    private static boolean mayThrow(String expression) {
+        if (THROWING_OPERATOR.matcher(expression).find()) {
+            return true;
+        }
+        return expression.contains("[") && expression.contains("]");
     }
 }
