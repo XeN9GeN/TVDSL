@@ -174,6 +174,10 @@ public class CheckAnalyzer {
         else if(stmt instanceof  AssumeNode){
             visitPred(((AssumeNode) stmt).predicate,loc_scope);
         }
+
+        else if(stmt instanceof TupleAssignNode tupleAssignNode){
+            visitTupleAssign(tupleAssignNode, loc_scope);
+        }
     }
 
     public void visitPred(PredNode pred, Scope scope){
@@ -194,6 +198,66 @@ public class CheckAnalyzer {
         }
         else if (pred instanceof NotNode) {
             visitPred(((NotNode) pred).expr, scope);
+        }
+    }
+
+    private void visitTupleAssign(TupleAssignNode tupleAssignNode, Scope loc_scope) {
+        FuncCallNode call = tupleAssignNode.call;
+
+        FunctionNode calledFunction = global_funcs.get(call.functionName);
+
+        if (calledFunction == null) {
+            typeResolver.resolveType(call, loc_scope);
+
+            if (call.functionName.equals("length")) {
+                errors.add(new SemanticError("length() returns one value and cannot be used in tuple assignment",
+                        call.line, call.col));
+            }
+            return;
+        }
+        typeResolver.resolveType(call, loc_scope);
+
+        List<ParamNode> returns = calledFunction.returns;
+
+        if (tupleAssignNode.targets.size() != returns.size()) {
+            errors.add(new SemanticError("Function '" + call.functionName + "' returns " + returns.size() + " values, but tuple assignment has "
+                            + tupleAssignNode.targets.size() + " targets", call.line, call.col));
+            return;
+        }
+
+        Set<String> seenTargets = new HashSet<>();
+
+        for (int i = 0; i < tupleAssignNode.targets.size(); i++) {
+            String target = tupleAssignNode.targets.get(i);
+            String returnedType = returns.get(i).type;
+
+            if (!seenTargets.add(target)) {
+                errors.add(new SemanticError("Repeated target in tuple assignment: '" + target + "'",
+                        call.line, call.col));
+                continue;
+            }
+
+            String existingType = loc_scope.getType(target);
+
+            if (loc_scope.isReadOnly(target)) {
+                errors.add(new SemanticError(
+                        "Cant assign for read-only parameter: '" + target + "'", call.line, call.col));
+                continue;
+            }
+
+            if (existingType == null) {
+                declaredLocals.add(target);
+                loc_scope.declare(target, returnedType);
+            }
+
+            else if (existingType.equals(Scope.UNKNOWN)) {
+                loc_scope.declare(target, returnedType);
+            }
+
+            else if (!existingType.equals(returnedType)) {
+                errors.add(new SemanticError("Incompatible types in tuple assignment to '" + target + "': expected " + existingType
+                                + ", but function returns " + returnedType, call.line, call.col));
+            }
         }
     }
 }
