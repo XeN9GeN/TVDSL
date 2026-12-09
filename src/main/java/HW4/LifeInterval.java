@@ -63,8 +63,8 @@ public class LifeInterval {
         for (int i = 0; i < count; i++) {
             blockIndices.put(blocks.get(i), i);
 
-            Set<String> uses = new HashSet<>();
-            Set<String> defs = new HashSet<>();
+            Set<String> uses = new HashSet<>();// переменные извне, типо a = b + 1 до определения b внутри этого блока
+            Set<String> defs = new HashSet<>();// множество всех переменных, которым внутри базового блока присваивается новое значение
 
             for (String instruction : blocks.get(i).label_body) {
 

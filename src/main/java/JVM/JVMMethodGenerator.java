@@ -53,7 +53,7 @@ public class JVMMethodGenerator implements Opcodes {
             descriptor.append(JVMTypeMapper.toDescriptor(function.returns.get(0).type));
         }
         else {
-            throw new IllegalArgumentException("Multiple return values are not supported: " + function.name);
+            descriptor.append("[I");
         }
         return descriptor.toString();
     }

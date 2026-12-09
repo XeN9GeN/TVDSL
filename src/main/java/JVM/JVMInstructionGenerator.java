@@ -102,12 +102,16 @@ public class JVMInstructionGenerator implements Opcodes {
         int assignmentIndex = instruction.indexOf(" = ");
 
         if (assignmentIndex < 0) {
-            throw new IllegalArgumentException(
-                    "Unknown IR instruction: " + instruction);
+            throw new IllegalArgumentException("Unknown IR instruction: " + instruction);
         }
 
         String target = instruction.substring(0, assignmentIndex).trim();
         String expression = instruction.substring(assignmentIndex + 3).trim();
+
+        if (target.contains(",") && expression.startsWith("call ")) {
+            generateTupleFunctionCall(target, expression.substring(5).trim());
+            return;
+        }
 
         Matcher arrayWrite = ARRAY_WRITE.matcher(instruction);
         if (arrayWrite.matches()) {
@@ -197,7 +201,14 @@ public class JVMInstructionGenerator implements Opcodes {
         }
 
         Type[] argumentTypes = Type.getArgumentTypes(descriptor);
-        String[] arguments = parts.length > 1 ? parts[1].split(",") : new String[0];
+        String[] arguments;
+
+        if (parts.length == 1 || parts[1].isBlank()) {
+            arguments = new String[0];
+        }
+        else {
+            arguments = parts[1].split("\\s*,\\s*");
+        }
 
         if (arguments.length != argumentTypes.length) {
             throw new IllegalArgumentException("Wrong number of arguments for function: " + functionName);
@@ -302,7 +313,28 @@ public class JVMInstructionGenerator implements Opcodes {
             return;
         }
 
-        if (value.isEmpty() || value.contains(",")) {
+        if (value.isEmpty()) {
+            throw new IllegalArgumentException("Expected return value");
+        }
+
+        if (returnDescriptor.equals("[I")) {
+            String[] values = value.split("\\s*,\\s*");
+
+            emitConstant(values.length);
+            visitor.visitIntInsn(NEWARRAY, T_INT);
+
+            for (int i = 0; i < values.length; i++) {
+                visitor.visitInsn(DUP);
+                emitConstant(i);
+                emitLoadOperand(values[i]);
+                visitor.visitInsn(IASTORE);
+            }
+
+            visitor.visitInsn(ARETURN);
+            return;
+        }
+
+        if (value.contains(",")) {
             throw new IllegalArgumentException("Expected exactly one return variable");
         }
 
@@ -315,6 +347,45 @@ public class JVMInstructionGenerator implements Opcodes {
         }
     }
 
+    private void generateTupleFunctionCall(String targetsText, String expression) {
+
+        String[] parts = expression.split(",", 2);
+        String functionName = parts[0].trim();
+
+        String descriptor = functionDescriptors.get(functionName);
+        if (descriptor == null) {
+            throw new IllegalArgumentException(
+                    "Unknown function: " + functionName
+            );
+        }
+        if (!Type.getReturnType(descriptor).getDescriptor().equals("[I")) {
+            throw new IllegalArgumentException(
+                    "Function does not return multiple values: " + functionName
+            );
+        }
+
+        Type[] argumentTypes = Type.getArgumentTypes(descriptor);
+        String[] arguments = parts.length > 1 ? parts[1].split("\\s*,\\s*") : new String[0];
+
+        if (arguments.length != argumentTypes.length) {
+            throw new IllegalArgumentException("Wrong number of arguments for function: " + functionName);
+        }
+
+        for (String argument : arguments) {
+            emitLoadOperand(argument.trim());
+        }
+
+        visitor.visitMethodInsn(INVOKESTATIC, owner, functionName, descriptor, false);
+        String[] targets = targetsText.split("\\s*,\\s*");
+
+        for (int i = 0; i < targets.length; i++) {
+            visitor.visitInsn(DUP);
+            emitConstant(i);
+            visitor.visitInsn(IALOAD);
+            emitStore(targets[i].trim());
+        }
+        visitor.visitInsn(POP);
+    }
 
     private void emitLoadOperand(String operand) {
         try {

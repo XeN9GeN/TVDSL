@@ -33,8 +33,12 @@ public class JVMGenerator implements Opcodes {
             throw new IllegalArgumentException("Arguments cannot be null");
         }
 
-        Map<String, List<String>> functionInstructions =
-                splitInstructions(ir);
+        Map<String, List<String>> functionInstructions = splitInstructions(ir);
+        Map<String, FunctionNode> functionsByName = new HashMap<>();
+
+        for (FunctionNode function : program.functions) {
+            functionsByName.put(function.name, function);
+        }
 
         Map<String, String> functionDescriptors = new HashMap<>();
 
@@ -55,7 +59,7 @@ public class JVMGenerator implements Opcodes {
                 throw new IllegalArgumentException("IR not found for function: " + function.name);
             }
 
-            Map<String, String> variableTypes = collectVariableTypes(function);
+            Map<String, String> variableTypes = collectVariableTypes(function, functionsByName);
 
             methodGenerator.generate(function, instructions, variableTypes);
         }
@@ -65,7 +69,7 @@ public class JVMGenerator implements Opcodes {
         return classWriter.toByteArray();
     }
 
-    private Map<String, String> collectVariableTypes(FunctionNode function) {
+    private Map<String, String> collectVariableTypes(FunctionNode function, Map<String, FunctionNode> functionsByName) {
         Map<String, String> variableTypes = new LinkedHashMap<>();
 
         for (ParamNode param : function.params) {
@@ -76,18 +80,16 @@ public class JVMGenerator implements Opcodes {
             addType(variableTypes, returns.name, returns.type);
         }
 
-        collectStmt(function.body, variableTypes);
+        collectStmt(function.body, variableTypes, functionsByName);
 
         return variableTypes;
     }
 
-    private void collectStmt(
-            StmtNode stmt,
-            Map<String, String> variableTypes) {
+    private void collectStmt(StmtNode stmt, Map<String, String> variableTypes,   Map<String, FunctionNode> functionsByName) {
 
         if (stmt instanceof BlockNode blockNode) {
             for (StmtNode child : blockNode.statements) {
-                collectStmt(child, variableTypes);
+                collectStmt(child, variableTypes,functionsByName);
             }
         }
 
@@ -108,15 +110,36 @@ public class JVMGenerator implements Opcodes {
         }
 
         else if (stmt instanceof IfNode ifNode) {
-            collectStmt(ifNode.thenBranch, variableTypes);
+            collectStmt(ifNode.thenBranch, variableTypes, functionsByName);
 
             if (ifNode.elseBranch != null) {
-                collectStmt(ifNode.elseBranch, variableTypes);
+                collectStmt(ifNode.elseBranch, variableTypes,functionsByName);
             }
         }
 
         else if (stmt instanceof WhileNode whileNode) {
-            collectStmt(whileNode.body, variableTypes);
+            collectStmt(whileNode.body, variableTypes, functionsByName);
+        }
+
+        else if (stmt instanceof TupleAssignNode tupleAssignNode) {
+            String functionName = tupleAssignNode.call.functionName;
+            FunctionNode calledFunction = functionsByName.get(functionName);
+
+            if (calledFunction == null) {
+                throw new IllegalArgumentException("Unknown function in tuple assignment: " + functionName);
+            }
+            List<ParamNode> returnedValues = calledFunction.returns;
+
+            if (tupleAssignNode.targets.size() != returnedValues.size()) {
+                throw new IllegalArgumentException("Tuple assignment for function '" + functionName
+                                + "' expects " + returnedValues.size()
+                                + " targets, but " + tupleAssignNode.targets.size()
+                                + " were provided");
+            }
+
+            for (int i = 0; i < tupleAssignNode.targets.size(); i++) {
+                addType(variableTypes, tupleAssignNode.targets.get(i), returnedValues.get(i).type);
+            }
         }
     }
 

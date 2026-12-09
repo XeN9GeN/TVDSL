@@ -61,7 +61,12 @@ public class IRGeneration {
                 }
 
                 String temp = basedInstructions.newTemp();
-                basedInstructions.addToCode(temp + " = call " + funcCallNode.functionName + ", " + join(", ", params));
+                String call = "call " + funcCallNode.functionName;
+
+                if (!params.isEmpty()) {
+                    call += ", " + join(", ", params);
+                }
+                basedInstructions.addToCode(temp + " = " + call);
                 return temp;
             }
 
@@ -192,6 +197,21 @@ public class IRGeneration {
 
             case AssumeNode assumeNode -> {
                 basedInstructions.addToCode("assume " + generatePredicateString(assumeNode.predicate));
+            }
+
+            case TupleAssignNode tupleAssignNode ->{
+                List<String> targets = tupleAssignNode.targets;
+                List<String> args = new ArrayList<>();
+                for (ExprNode arg : tupleAssignNode.call.args) {
+                    args.add(generateExprString(arg));
+                }
+
+                String call = "call " + tupleAssignNode.call.functionName;
+                if (!args.isEmpty()) {
+                    call += ", " + join(", ", args);
+                }
+
+                basedInstructions.addToCode(join(", ", targets) + " = " + call);
             }
 
             default -> throw new IllegalStateException("Unexpected value: " + stmtNode);
