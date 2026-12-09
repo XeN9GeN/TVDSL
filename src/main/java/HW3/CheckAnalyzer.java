@@ -72,6 +72,13 @@ public class CheckAnalyzer {
             local_scope.declare(p.name, p.type, false);
         }
 
+        for(ParamNode p: f.uses){
+            if(local_scope.isDeclared(p.name)){
+                errors.add(new SemanticError("Repeated declaration of name: '" + p.name + "'", p.line, p.col));
+            }
+            local_scope.declare(p.name, p.type, false);
+        }
+
         if(f.requires!=null) visitPred(f.requires, local_scope);
         if(f.ensures!=null) visitPred(f.ensures, local_scope);
 

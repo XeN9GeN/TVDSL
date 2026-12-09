@@ -48,7 +48,7 @@ public class JVMGenerator implements Opcodes {
 
         ClassWriter classWriter = new ClassWriter(ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
 
-        classWriter.visit(V17, ACC_PUBLIC | ACC_SUPER, owner, null, "java/lang/Object", null);
+        classWriter.visit(V17, ACC_PUBLIC | ACC_FINAL | ACC_SUPER, owner, null, "java/lang/Object", null);
 
         JVMMethodGenerator methodGenerator = new JVMMethodGenerator(classWriter, owner, functionDescriptors);
 
@@ -78,6 +78,10 @@ public class JVMGenerator implements Opcodes {
 
         for (ParamNode returns : function.returns) {
             addType(variableTypes, returns.name, returns.type);
+        }
+
+        for (ParamNode use : function.uses) {
+            addType(variableTypes, use.name, use.type);
         }
 
         collectStmt(function.body, variableTypes, functionsByName);
