@@ -1,0 +1,9 @@
+function makePair(value: int) returns unused: int, used: int {
+    unused = value + 100;
+    used = value * 3;
+}
+
+function main(value: int) returns result: int {
+    ignored, result = makePair(value);
+    result = result + 1;
+}

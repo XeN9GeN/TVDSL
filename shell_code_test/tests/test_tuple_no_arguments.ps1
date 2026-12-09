@@ -1,0 +1,1 @@
+& (Join-Path $PSScriptRoot "run_single_test.ps1") -Name "tuple_no_arguments" -Invocation 'java.util.Arrays.deepToString((Object[]) Class.forName("FunnyProgram").getMethod("main").invoke(null))' -Expected "[17, 23]"

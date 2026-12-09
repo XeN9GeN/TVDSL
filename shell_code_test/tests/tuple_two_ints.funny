@@ -1,0 +1,8 @@
+function quotientAndRemainder(value: int, divisor: int) returns quotient: int, remainder: int {
+    quotient = value / divisor;
+    remainder = value - quotient * divisor;
+}
+
+function main(value: int, divisor: int) returns quotient: int, remainder: int {
+    quotient, remainder = quotientAndRemainder(value, divisor);
+}
