@@ -43,7 +43,7 @@ public class LDCE {
                     continue;
                 }
 
-                boolean resultIsLive = live.remove(left);//usable/call func/exception
+                boolean resultIsLive = removeTargets(left, live);//usable/call func/exception
                 boolean must_keep = resultIsLive || right.startsWith("call ") || mayThrow(right);
                 if(!must_keep){
                     block.label_body.remove(i);
@@ -97,7 +97,7 @@ public class LDCE {
                 extractVars(left, live);
                 extractVars(right, live);
             } else {
-                live.remove(left);
+                removeTargets(left, live);
 
                 if (right.startsWith("call ")) {
                     extractCallVars(right, live);
@@ -157,6 +157,15 @@ public class LDCE {
         extractVars(condition, usedVars);
     }
 
+    private static boolean removeTargets(String left, Set<String> live) {
+        boolean resultIsLive = false;
+
+        for (String target : left.split("\\s*,\\s*")) {
+            resultIsLive |= live.remove(target.trim());
+        }
+
+        return resultIsLive;
+    }
 
     private static final Pattern THROWING_OPERATOR = Pattern.compile("\\s[/%]\\s");
     private static boolean mayThrow(String expression) {

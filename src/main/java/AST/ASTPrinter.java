@@ -43,28 +43,35 @@ public class ASTPrinter {
             AssignNode a = (AssignNode) stmt;
             System.out.println("Assign: " + a.target);
             printExpr(a.value, indent + 1);
-        } else if (stmt instanceof ArrayAssignNode) {
+        }
+        else if (stmt instanceof ArrayAssignNode) {
             ArrayAssignNode a = (ArrayAssignNode) stmt;
             System.out.println("ArrayAssign: " + a.arrayName);
             printExpr(a.index, indent + 1);
             printExpr(a.value, indent + 1);
-        } else if (stmt instanceof WhileNode) {
+        }
+        else if (stmt instanceof WhileNode) {
             WhileNode w = (WhileNode) stmt;
             System.out.println("While:");
             printPredicate(w.condition, indent + 1);
+
             if (w.invariant != null) {
                 printIndent(indent + 1);
                 System.out.println("Invariant:");
                 printPredicate(w.invariant, indent + 2);
             }
+
             printIndent(indent + 1);
             System.out.println("Body:");
+
             if (w.body instanceof BlockNode) {
                 printBlock((BlockNode) w.body, indent + 2);
-            } else {
+            }
+            else {
                 printStatement(w.body, indent + 2);
             }
-        } else if (stmt instanceof IfNode) {
+        }
+        else if (stmt instanceof IfNode) {
             IfNode i = (IfNode) stmt;
             System.out.println("If:");
             printPredicate(i.condition, indent + 1);
@@ -90,6 +97,9 @@ public class ASTPrinter {
         } else if (stmt instanceof AssumeNode) {
             System.out.println("Assume:");
             printPredicate(((AssumeNode) stmt).predicate, indent + 1);
+        } else if (stmt instanceof TupleAssignNode tuple) {
+            System.out.println("TupleAssign: " + String.join(", ", tuple.targets));
+            printExpr(tuple.call, indent + 1);
         } else {
             System.out.println("Unknown Statement: " + stmt.getClass().getSimpleName());
         }
@@ -274,6 +284,14 @@ public class ASTPrinter {
             return "{\n" +
                     padIn + "\"type\": \"Assume\",\n" +
                     padIn + "\"predicate\": " + predicateToJson(((AssumeNode) stmt).predicate, indent + 1) + "\n" +
+                    padEnd + "}";
+        } else if (stmt instanceof TupleAssignNode tuple) {
+            return "{\n" +
+                    padIn + "\"type\": \"TupleAssign\",\n" +
+                    padIn + "\"targets\": " + tuple.targets.stream()
+                    .map(target -> "\"" + escapeJson(target) + "\"")
+                    .collect(java.util.stream.Collectors.joining(", ", "[", "]")) + ",\n" +
+                    padIn + "\"call\": " + exprToJson(tuple.call, indent + 1) + "\n" +
                     padEnd + "}";
         } else {
             return "{\n" +

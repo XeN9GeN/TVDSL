@@ -207,6 +207,7 @@ public class ParserFunny {
 
             if (peek().type == TokenType.LBRACKET) {
                 advancePeek();
+
                 ExprNode index = parseExpr();
                 expect(TokenType.RBRACKET, "Need ']'");
                 expect(TokenType.OP_EQ, "Need '='");
@@ -215,14 +216,36 @@ public class ParserFunny {
                 expect(TokenType.SEMI, "Need ';'");
 
                 ArrayAssignNode node = new ArrayAssignNode(identToken.lexeme, index, value);
+
                 node.line = identToken.line;
                 node.col = identToken.s_ind;
                 return node;
             }
 
+            List<String> targets = new ArrayList<>();
+            targets.add(identToken.lexeme);
+
+            while (match(TokenType.COMMA)) {
+                Token target = expect(TokenType.IDENT, "Need assignment target");
+                targets.add(target.lexeme);
+            }
+
             expect(TokenType.OP_EQ, "Need '='");
+
             ExprNode value = parseExpr();
             expect(TokenType.SEMI, "Need ';'");
+
+            if (targets.size() > 1) {
+                if (!(value instanceof FuncCallNode call)) {
+                    throw new RuntimeException("Tuple assignment requires a function call");
+                }
+
+                TupleAssignNode node = new TupleAssignNode(targets, call);
+                node.line = identToken.line;
+                node.col = identToken.s_ind;
+                return node;
+            }
+
             AssignNode node = new AssignNode(identToken.lexeme, value);
             node.line = identToken.line;
             node.col = identToken.s_ind;

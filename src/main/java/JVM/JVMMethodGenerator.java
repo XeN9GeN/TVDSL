@@ -53,7 +53,7 @@ public class JVMMethodGenerator implements Opcodes {
             descriptor.append(JVMTypeMapper.toDescriptor(function.returns.get(0).type));
         }
         else {
-            descriptor.append("[I");
+            descriptor.append("[Ljava/lang/Object;");
         }
         return descriptor.toString();
     }

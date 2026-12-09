@@ -76,50 +76,73 @@ public class TypeResolver {
             resolveType = Scope.INT;
         }
 
-        else if (expr instanceof FuncCallNode){
-            FuncCallNode call = (FuncCallNode) expr;
-
+        else if (expr instanceof FuncCallNode call) {
             if (call.functionName.equals("length")) {
-                if (call.args.size() != 1) {
-                    errors.add(new SemanticError("length() takes exactly 1 argument", ((FuncCallNode)expr).line,((FuncCallNode)expr).col));
-                }
-
-                else {
-                    String argT = resolveType(call.args.get(0), scope);
-                    if (!argT.equals(Scope.INT_ARRAY) && !argT.equals(Scope.UNKNOWN)) {
-                        errors.add(new SemanticError("length() takes only int[]", ((FuncCallNode)expr).line, ((FuncCallNode)expr).col));
-                    }
-                }
+                validateCallArguments(call, scope);
                 resolveType = Scope.INT;
             }
-
             else {
-                FunctionNode target_func = global_functs.get(call.functionName);
+                FunctionNode target = validateCallArguments(call, scope);
 
-                if (target_func != null) {
-                    if (call.args.size() != target_func.params.size()) {
-                        errors.add(new SemanticError("Function '" + call.functionName + "' expects " + target_func.params.size() + " arguments, but " + call.args.size() + " were passed", ((FuncCallNode) expr).line, ((FuncCallNode) expr).col));
-                    } else {
-                        for (int i = 0; i < call.args.size(); i++) {
-                            String argT = resolveType(call.args.get(i), scope);
-                            String expecter_argT = target_func.params.get(i).type;
-
-                            if (!argT.equals(expecter_argT) && !argT.equals(Scope.UNKNOWN)) {
-                                errors.add(new SemanticError("Argument " + (i + 1) + " of function '" + call.functionName + "' expects " + expecter_argT + ", but " + argT + " was passed", ((FuncCallNode) expr).line, ((FuncCallNode) expr).col));
-                            }
-                        }
+                if (target != null) {
+                    if (target.returns.size() > 1) {
+                        errors.add(new SemanticError("Function '" + call.functionName + "' returns multiple values; use tuple assignment",
+                                call.line, call.col));
                     }
-
-                    if (!target_func.returns.isEmpty()) {
-                        resolveType = target_func.returns.get(0).type;
+                    else if (target.returns.size() == 1) {
+                        resolveType = target.returns.get(0).type;
                     }
-                } else {
-                    errors.add(new SemanticError("Unknown function: '" + call.functionName + "'", ((FuncCallNode) expr).line, ((FuncCallNode) expr).col));
+                    else {
+                        errors.add(new SemanticError("Function '" + call.functionName + "' does not return a value",
+                                call.line, call.col));
+                    }
                 }
             }
         }
 
         expr.setAnnType(resolveType);
         return resolveType;
+    }
+
+
+
+    public FunctionNode validateCallArguments(FuncCallNode call, Scope scope) {
+        if (call.functionName.equals("length")) {
+            if (call.args.size() != 1) {
+                errors.add(new SemanticError("length() takes exactly 1 argument", call.line, call.col));
+            }
+            else {
+                String argType = resolveType(call.args.get(0), scope);
+
+                if (!argType.equals(Scope.INT_ARRAY) && !argType.equals(Scope.UNKNOWN)) {
+                    errors.add(new SemanticError("length() takes only int[]", call.line, call.col));
+                }
+            }
+            return null;
+        }
+
+        FunctionNode target = global_functs.get(call.functionName);
+
+        if (target == null) {
+            errors.add(new SemanticError("Unknown function: '" + call.functionName + "'", call.line, call.col));
+            return null;
+        }
+
+        if (call.args.size() != target.params.size()) {
+            errors.add(new SemanticError("Function '" + call.functionName + "' expects " + target.params.size()
+                    + " arguments, but " + call.args.size() + " were passed", call.line, call.col));
+            return target;
+        }
+
+        for (int i = 0; i < call.args.size(); i++) {
+            String actualType = resolveType(call.args.get(i), scope);
+            String expectedType = target.params.get(i).type;
+
+            if (!actualType.equals(expectedType) && !actualType.equals(Scope.UNKNOWN)) {
+                errors.add(new SemanticError("Argument " + (i + 1) + " of function '" + call.functionName + "' expects "
+                                + expectedType + ", but " + actualType + " was passed", call.line, call.col));
+            }
+        }
+        return target;
     }
 }

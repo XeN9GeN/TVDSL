@@ -213,7 +213,6 @@ public class JVMInstructionGenerator implements Opcodes {
         if (arguments.length != argumentTypes.length) {
             throw new IllegalArgumentException("Wrong number of arguments for function: " + functionName);
         }
-
         for (int i = 0; i < arguments.length; i++) {
             emitLoadOperand(arguments[i].trim());
         }
@@ -317,17 +316,29 @@ public class JVMInstructionGenerator implements Opcodes {
             throw new IllegalArgumentException("Expected return value");
         }
 
-        if (returnDescriptor.equals("[I")) {
+        if (returnDescriptor.equals("[Ljava/lang/Object;")) {//tuple
             String[] values = value.split("\\s*,\\s*");
 
-            emitConstant(values.length);
-            visitor.visitIntInsn(NEWARRAY, T_INT);
+            visitor.visitIntInsn(BIPUSH, values.length);
+            visitor.visitTypeInsn(ANEWARRAY, "java/lang/Object");
 
             for (int i = 0; i < values.length; i++) {
                 visitor.visitInsn(DUP);
                 emitConstant(i);
+
                 emitLoadOperand(values[i]);
-                visitor.visitInsn(IASTORE);
+
+                String type = variables.getType(values[i]);
+
+                if (type.equals("int")) {
+                    visitor.visitMethodInsn(INVOKESTATIC, "java/lang/Integer", "valueOf",
+                            "(I)Ljava/lang/Integer;", false);
+                }
+                else if (!type.equals("int[]")) {
+                    throw new IllegalArgumentException("Unsupported tuple return type: " + type);
+                }
+
+                visitor.visitInsn(AASTORE);
             }
 
             visitor.visitInsn(ARETURN);
@@ -358,10 +369,9 @@ public class JVMInstructionGenerator implements Opcodes {
                     "Unknown function: " + functionName
             );
         }
-        if (!Type.getReturnType(descriptor).getDescriptor().equals("[I")) {
+        if (!Type.getReturnType(descriptor).getDescriptor().equals("[Ljava/lang/Object;")) {
             throw new IllegalArgumentException(
-                    "Function does not return multiple values: " + functionName
-            );
+                    "Function does not return multiple values: " + functionName);
         }
 
         Type[] argumentTypes = Type.getArgumentTypes(descriptor);
@@ -374,15 +384,32 @@ public class JVMInstructionGenerator implements Opcodes {
         for (String argument : arguments) {
             emitLoadOperand(argument.trim());
         }
-
         visitor.visitMethodInsn(INVOKESTATIC, owner, functionName, descriptor, false);
+
         String[] targets = targetsText.split("\\s*,\\s*");
 
         for (int i = 0; i < targets.length; i++) {
+            String target = targets[i].trim();
+            String targetType = variables.getType(target);
+
             visitor.visitInsn(DUP);
             emitConstant(i);
-            visitor.visitInsn(IALOAD);
-            emitStore(targets[i].trim());
+            visitor.visitInsn(AALOAD);
+
+            if (targetType.equals("int")) {
+                visitor.visitTypeInsn(CHECKCAST, "java/lang/Integer");
+                visitor.visitMethodInsn(INVOKEVIRTUAL, "java/lang/Integer", "intValue",
+                        "()I", false);
+            }
+            else if (targetType.equals("int[]")) {
+                visitor.visitTypeInsn(CHECKCAST, "[I");
+                emitArrayCopy();
+            }
+            else {
+                throw new IllegalArgumentException("Unsupported tuple target type: " + targetType);
+            }
+
+            emitStore(target);
         }
         visitor.visitInsn(POP);
     }

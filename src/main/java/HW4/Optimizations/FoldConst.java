@@ -101,11 +101,18 @@ public class FoldConst {
                 continue;
             }
 
-            if(instance.contains("=") && !instance.startsWith("if ")){
-                String dest = instance.split("=", 2)[0].trim();
+            if (instance.contains("=") && !instance.startsWith("if ")) {
+                String left = instance.split("=", 2)[0].trim();
 
-                if(!dest.contains("[")){
-                    constants.remove(dest);
+                if (left.contains(",")) {
+                    for (String target : left.split("\\s*,\\s*")) {
+                        constants.remove(target.trim());
+                    }
+                    continue;
+                }
+
+                if (!left.contains("[")) {
+                    constants.remove(left);
                 }
             }
         }

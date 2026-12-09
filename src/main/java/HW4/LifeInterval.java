@@ -276,7 +276,14 @@ public class LifeInterval {
             return new HashSet<>();
         }
 
-        return new HashSet<>(Set.of(left));
+        Set<String> definitions = new HashSet<>();//tuple
+        for (String target : left.split("\\s*,\\s*")) {
+            if (!target.isBlank()) {
+                definitions.add(target.trim());
+            }
+        }
+
+        return definitions;
     }
 
     private static Set<String> extractFunctionParameters(String inst) {

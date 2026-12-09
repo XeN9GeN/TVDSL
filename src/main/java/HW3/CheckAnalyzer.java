@@ -207,7 +207,7 @@ public class CheckAnalyzer {
         FunctionNode calledFunction = global_funcs.get(call.functionName);
 
         if (calledFunction == null) {
-            typeResolver.resolveType(call, loc_scope);
+            typeResolver.validateCallArguments(call, loc_scope);
 
             if (call.functionName.equals("length")) {
                 errors.add(new SemanticError("length() returns one value and cannot be used in tuple assignment",
@@ -215,7 +215,7 @@ public class CheckAnalyzer {
             }
             return;
         }
-        typeResolver.resolveType(call, loc_scope);
+        typeResolver.validateCallArguments(call, loc_scope);
 
         List<ParamNode> returns = calledFunction.returns;
 
