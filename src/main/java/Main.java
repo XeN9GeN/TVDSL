@@ -1,6 +1,7 @@
 import Compiler.FunnyCompiler;
 import Compiler.FunnyCompiler.CompilationResult;
 import lexer.Tokens.Token;
+import JVM.JVMGenerator;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -14,7 +15,7 @@ import java.util.stream.Collectors;
 
 public class Main {
     private static final List<String> SHOW_ORDER = List.of(
-            "tokens", "ast", "ir", "cfg", "optimized", "intervals", "graph");
+            "tokens", "ast", "ir", "cfg", "optimized", "intervals", "graph", "metrics");
 
     public static void main(String[] args) {
         int exitCode = run(args);
@@ -52,6 +53,13 @@ public class Main {
             Path classFile = outputDirectory.resolve(FunnyCompiler.JVM_CLASS_NAME + ".class");
 
             Files.write(classFile, result.jvmBytecode());
+
+            // Сохраняем отдельный класс из исходного IR до оптимизаций.
+            String beforeClassName = "FunnyProgramBefore";
+            byte[] beforeBytecode = new JVMGenerator(beforeClassName)
+                    .generate(result.ast(), result.ir());
+            Path beforeClassFile = outputDirectory.resolve(beforeClassName + ".class");
+            Files.write(beforeClassFile, beforeBytecode);
 
             for (String section : SHOW_ORDER) {
                 if (options.show().contains(section)) {
@@ -160,6 +168,7 @@ public class Main {
         artifacts.put("optimized.txt", FunnyCompiler.formatCfg(result.optimizedCfg()));
         artifacts.put("intervals.txt", FunnyCompiler.formatIntervals(result.intervals()));
         artifacts.put("graph.txt", FunnyCompiler.formatGraph(result.conflictGraph(), result.colors()));
+        artifacts.put("metrics.txt", FunnyCompiler.formatMetrics(result));
 
         return artifacts;
     }
@@ -173,6 +182,7 @@ public class Main {
             case "optimized" -> "optimized.txt";
             case "intervals" -> "intervals.txt";
             case "graph" -> "graph.txt";
+            case "metrics" -> "metrics.txt";
             default -> throw new IllegalArgumentException("Неизвестная секция: " + section);
         };
     }
@@ -198,6 +208,7 @@ public class Main {
                   optimized   оптимизированный CFG
                   intervals   интервалы жизни переменных
                   graph       конфликтный граф и раскраска
+                  metrics     сводные метрики HW4
                   none        не выводить этапы в консоль
 
                 Несколько секций можно перечислить через запятую:

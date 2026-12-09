@@ -771,5 +771,12 @@ public class FunnyHW4Test {
                 "HW4 metrics: instructions %d -> %d; temporaries %d -> %d; colors %d%n",
                 instructionsBefore, instructionsAfter,
                 temporariesBefore.size(), temporariesAfter.size(), colors);
+
+        String metrics = FunnyCompiler.formatMetrics(result);
+
+        assertTrue(metrics.contains("Instructions:"));
+        assertTrue(metrics.contains("Temporaries ($tN):"));
+        assertTrue(metrics.contains("Used colors:"));
+        assertTrue(metrics.contains(" -> "));
     }
 }

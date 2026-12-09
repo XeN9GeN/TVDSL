@@ -58,32 +58,90 @@ try {
 
     $jshellFile = Join-Path $resultDirectory "runtime_test.jsh"
     $jshellLog = Join-Path $resultDirectory "runtime_output.txt"
+
+    # Derive the pre-optimization invocation from the existing test invocation.
+    $beforeInvocation = $Invocation.Replace("FunnyProgram", "FunnyProgramBefore")
+
+    $expectedOutcome = "RETURN:$Expected"
+    if ($Expected.StartsWith("RETURN:") -or $Expected.StartsWith("THROW:")) {
+        $expectedOutcome = $Expected
+    }
+
     $jshellSource = @"
-Object actual = $Invocation;
-System.out.println("RESULT=" + actual);
-if (!String.valueOf(actual).equals("$Expected")) {
-    throw new AssertionError("Expected $Expected but got " + actual);
+String beforeOutcome;
+
+try {
+    Object value = $beforeInvocation;
+    beforeOutcome = "RETURN:" + String.valueOf(value);
+} catch (Throwable error) {
+    Throwable cause = error;
+    while (cause instanceof java.lang.reflect.InvocationTargetException
+            && cause.getCause() != null) {
+        cause = cause.getCause();
+    }
+    beforeOutcome = "THROW:" + cause.getClass().getName();
 }
+
+String afterOutcome;
+
+try {
+    Object value = $Invocation;
+    afterOutcome = "RETURN:" + String.valueOf(value);
+} catch (Throwable error) {
+    Throwable cause = error;
+    while (cause instanceof java.lang.reflect.InvocationTargetException
+            && cause.getCause() != null) {
+        cause = cause.getCause();
+    }
+    afterOutcome = "THROW:" + cause.getClass().getName();
+}
+
+if (!beforeOutcome.equals(afterOutcome)) {
+    throw new AssertionError(
+        "BEFORE/AFTER mismatch: " + beforeOutcome + " != " + afterOutcome
+    );
+}
+
+if (!afterOutcome.equals("$expectedOutcome")) {
+    throw new AssertionError(
+        "Expected $expectedOutcome but got " + afterOutcome
+    );
+}
+
+System.out.println("BEFORE=" + beforeOutcome);
+System.out.println("AFTER=" + afterOutcome);
+System.out.println("RESULT=" + afterOutcome);
+System.out.println("DIFF=PASS");
+
 /exit
 "@
+
     [System.IO.File]::WriteAllText(
-            $jshellFile,
-            $jshellSource,
-            [System.Text.UTF8Encoding]::new($false)
+        $jshellFile,
+        $jshellSource,
+        [System.Text.UTF8Encoding]::new($false)
     )
 
     & jshell --class-path $resultDirectory --feedback silent $jshellFile *> $jshellLog
     $runtimeExitCode = $LASTEXITCODE
     $runtimeText = Get-Content -LiteralPath $jshellLog -Raw -ErrorAction SilentlyContinue
-    if ($runtimeExitCode -ne 0 -or $runtimeText -match "AssertionError|Exception|Error:") {
-        throw "JVM runtime check failed. See runtime_output.txt."
+
+    if ($runtimeExitCode -ne 0 -or $runtimeText -match "AssertionError" -or $runtimeText -notmatch "DIFF=PASS") {
+        throw "Differential JVM check failed. See runtime_output.txt."
     }
 
     $resultLine = Get-Content -LiteralPath $jshellLog |
             Where-Object { $_ -match "^RESULT=" } |
             Select-Object -Last 1
-    if (!$resultLine) {
-        throw "JShell did not return RESULT=. See runtime_output.txt."
+    $beforeLine = Get-Content -LiteralPath $jshellLog |
+            Where-Object { $_ -match "^BEFORE=" } |
+            Select-Object -Last 1
+    $afterLine = Get-Content -LiteralPath $jshellLog |
+            Where-Object { $_ -match "^AFTER=" } |
+            Select-Object -Last 1
+
+    if (!$resultLine -or !$beforeLine -or !$afterLine) {
+        throw "JShell differential result is incomplete."
     }
 
     if (Get-Command javap -ErrorAction SilentlyContinue) {
@@ -93,7 +151,7 @@ if (!String.valueOf(actual).equals("$Expected")) {
         }
     }
 
-    Write-Output ($Name + ": " + $resultLine)
+    Write-Output ($Name + ": " + $beforeLine + "; " + $afterLine + "; DIFF=PASS")
 }
 catch {
     Write-Output ("FAILED: " + $Name + " - " + $_.Exception.Message)

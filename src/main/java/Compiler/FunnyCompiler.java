@@ -24,9 +24,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public final class FunnyCompiler {
     public static final String JVM_CLASS_NAME = "FunnyProgram";
+    private static final Pattern TEMPORARY_PATTERN = Pattern.compile("\\$t\\d+");
 
     public record CompilationResult(
             List<Token> tokens,
@@ -114,6 +117,60 @@ public final class FunnyCompiler {
     }
 
 
+
+    public static String formatMetrics(CompilationResult result) {
+
+        List<String> optimizedIR = new ArrayList<>();
+
+        for (Block block : result.optimizedCfg()) {
+            optimizedIR.addAll(block.label_body);
+        }
+
+        long instructionsBefore = countInstructions(result.ir());
+        long instructionsAfter = countInstructions(optimizedIR);
+
+        int temporariesBefore = countTemporaries(result.ir());
+        int temporariesAfter = countTemporaries(optimizedIR);
+
+        int usedColors = new HashSet<>(result.colors().values()).size();
+
+        return """
+                HW4 SUMMARY METRICS
+
+                Instructions:       %d -> %d
+                Temporaries ($tN):  %d -> %d
+                Used colors:        %d
+                """.formatted(
+                instructionsBefore,
+                instructionsAfter,
+                temporariesBefore,
+                temporariesAfter,
+                usedColors
+        );
+    }
+
+    private static long countInstructions(List<String> code) {
+        return code.stream()
+                .map(String::trim)
+                .filter(line -> !line.isEmpty())
+                .filter(line -> !line.startsWith("Function "))
+                .filter(line -> !line.startsWith("L "))
+                .count();
+    }
+
+    private static int countTemporaries(List<String> code) {
+        Set<String> temporaries = new HashSet<>();
+
+        for (String instruction : code) {
+            Matcher matcher = TEMPORARY_PATTERN.matcher(instruction);
+
+            while (matcher.find()) {
+                temporaries.add(matcher.group());
+            }
+        }
+
+        return temporaries.size();
+    }
 
     public static String formatCfg(List<Block> blocks) {
         StringBuilder result = new StringBuilder();
