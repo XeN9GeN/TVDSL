@@ -268,6 +268,18 @@ public class JVMInstructionGenerator implements Opcodes {
     }
 
     private void generateAssert(String predicate) {
+        if (predicate.equals("true")) {
+            return;
+        }
+
+        if (predicate.equals("false")) {
+            visitor.visitTypeInsn(NEW, "java/lang/AssertionError");
+            visitor.visitInsn(DUP);
+            visitor.visitMethodInsn(INVOKESPECIAL, "java/lang/AssertionError", "<init>", "()V", false);
+            visitor.visitInsn(ATHROW);
+            return;
+        }
+
         Matcher matcher = Pattern.compile("^(.+?)\\s+(==|!=|<=|>=|<|>)\\s+(.+)$").matcher(predicate);
 
         if (!matcher.matches()) {

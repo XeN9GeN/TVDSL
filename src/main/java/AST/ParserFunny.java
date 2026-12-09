@@ -305,13 +305,18 @@ public class ParserFunny {
         expect(TokenType.KW_RETURNS, "Need 'returns'");
         List<ParamNode> returns = parseParamList();
 
+        List<ParamNode> uses = new ArrayList<>();
+        if (match(TokenType.KW_USES)) {
+            uses = parseParamList();
+        }
+
         PredNode ensures = null;
         if (match(TokenType.KW_ENSURES)) {
             ensures = parsePredicate();
         }
 
         BlockNode body = parseBlock();
-        return new FunctionNode(name, params, returns, requires, ensures, body);
+        return new FunctionNode(name, params, returns, uses, requires, ensures, body);
     }
     public List<ParamNode> parseParamList(){
         List<ParamNode> params = new ArrayList<>();
