@@ -1,0 +1,21 @@
+B0 [B0]:
+  Function splitDecimal(value) returns hundreds, tens, units:
+  $t1 = value / 100
+  hundreds = $t1
+  $t2 = hundreds * 100
+  $t3 = value - $t2
+  rest = $t3
+  $t4 = rest / 10
+  tens = $t4
+  $t5 = tens * 10
+  $t6 = rest - $t5
+  units = $t6
+  Return hundreds, tens, units
+  successors: none
+
+B1 [B1]:
+  Function main(value) returns hundreds, tens, units:
+  hundreds, tens, units = call splitDecimal, value
+  Return hundreds, tens, units
+  successors: none
+

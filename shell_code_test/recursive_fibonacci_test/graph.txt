@@ -1,27 +1,27 @@
 Conflict graph:
-  $t1 -> leftIndex, n
-  $t2 -> leftIndex, n, rightIndex
-  $t3 -> left, leftIndex, rightIndex
-  $t4 -> left, right, rightIndex
-  $t5 -> left, result, right
-  $t6 -> n, result
-  left -> $t3, $t4, $t5, right, rightIndex
-  leftIndex -> $t1, $t2, $t3, n, rightIndex
-  n -> $t1, $t2, $t6, leftIndex, result
-  result -> $t5, $t6, n
-  right -> $t4, $t5, left
-  rightIndex -> $t2, $t3, $t4, left, leftIndex
+  $t1 -> n
+  $t2 -> leftIndex
+  $t3 -> rightIndex
+  $t4 -> left
+  $t5 -> 
+  $t6 -> 
+  left -> $t4, right, rightIndex
+  leftIndex -> $t2, n, rightIndex
+  n -> $t1, leftIndex
+  result -> 
+  right -> left
+  rightIndex -> $t3, left, leftIndex
 
 Greedy coloring:
-  $t1 -> color 2
-  $t2 -> color 2
-  $t3 -> color 2
-  $t4 -> color 2
-  $t5 -> color 1
-  $t6 -> color 2
+  $t1 -> color 0
+  $t2 -> color 1
+  $t3 -> color 0
+  $t4 -> color 1
+  $t5 -> color 0
+  $t6 -> color 0
   left -> color 0
   leftIndex -> color 0
   n -> color 1
   result -> color 0
-  right -> color 3
+  right -> color 1
   rightIndex -> color 1

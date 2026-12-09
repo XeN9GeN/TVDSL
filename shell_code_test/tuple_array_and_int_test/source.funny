@@ -1,0 +1,9 @@
+function copyAndSelect(data: int[], index: int) returns copied: int[], selected: int {
+    copied = data;
+    selected = data[index];
+}
+
+function main(data: int[], index: int) returns result: int[], selected: int {
+    result, selected = copyAndSelect(data, index);
+    result[0] = result[0] + selected;
+}

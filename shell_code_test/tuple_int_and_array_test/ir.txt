@@ -1,0 +1,10 @@
+Function selectAndCopy(data, index) returns selected, copied:
+$t1 = data[index]
+selected = $t1
+copied = data
+Return selected, copied
+Function main(data, index) returns selected, result:
+selected, result = call selectAndCopy, data, index
+$t2 = selected + 10
+result[index] = $t2
+Return selected, result

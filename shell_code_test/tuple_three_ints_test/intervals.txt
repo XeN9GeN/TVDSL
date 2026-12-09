@@ -1,0 +1,17 @@
+Block B0:
+  $t1: [1, 2]
+  $t2: [3, 4]
+  $t3: [4, 5]
+  $t4: [6, 7]
+  $t5: [8, 9]
+  $t6: [9, 10]
+  hundreds: [2, 11]
+  rest: [5, 9]
+  tens: [7, 11]
+  units: [10, 11]
+  value: [0, 4]
+Block B1:
+  hundreds: [1, 2]
+  tens: [1, 2]
+  units: [1, 2]
+  value: [0, 1]

@@ -1,0 +1,13 @@
+B0 [B0]:
+  Function constants() returns first, second:
+  first = 17
+  second = 23
+  Return first, second
+  successors: none
+
+B1 [B1]:
+  Function main() returns first, second:
+  first, second = call constants
+  Return first, second
+  successors: none
+

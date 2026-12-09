@@ -1,35 +1,35 @@
 Conflict graph:
-  $t1 -> index, position
-  $t2 -> contribution, position, value
-  $t3 -> data, i, value
-  $t4 -> contribution, i, threshold, value
-  $t5 -> contribution, i, total
-  $t6 -> i
-  contribution -> $t2, $t4, $t5, i, total
-  count -> i
-  data -> $t3, i
-  i -> $t3, $t4, $t5, $t6, contribution, count, data, threshold, total, value
-  index -> $t1
-  position -> $t1, $t2, value
-  result -> total
-  threshold -> $t4, i, value
-  total -> $t5, contribution, i, result
-  value -> $t2, $t3, $t4, i, position, threshold
+  $t1 -> value
+  $t2 -> 
+  $t3 -> count, data, i, threshold, total
+  $t4 -> count, data, i, threshold, total
+  $t5 -> count, data, i, threshold
+  $t6 -> count, data, threshold, total
+  contribution -> count, data, i, threshold, total
+  count -> $t3, $t4, $t5, $t6, contribution, data, i, threshold, total, value
+  data -> $t3, $t4, $t5, $t6, contribution, count, i, threshold, total, value
+  i -> $t3, $t4, $t5, contribution, count, data, threshold, total, value
+  index -> threshold, value
+  position -> value
+  result -> 
+  threshold -> $t3, $t4, $t5, $t6, contribution, count, data, i, index, total, value
+  total -> $t3, $t4, $t6, contribution, count, data, i, threshold, value
+  value -> $t1, count, data, i, index, position, threshold, total
 
 Greedy coloring:
   $t1 -> color 0
   $t2 -> color 0
-  $t3 -> color 2
-  $t4 -> color 2
-  $t5 -> color 3
-  $t6 -> color 1
-  contribution -> color 1
-  count -> color 1
+  $t3 -> color 5
+  $t4 -> color 5
+  $t5 -> color 4
+  $t6 -> color 3
+  contribution -> color 5
+  count -> color 2
   data -> color 1
-  i -> color 0
+  i -> color 3
   index -> color 1
-  position -> color 2
+  position -> color 0
   result -> color 0
-  threshold -> color 3
-  total -> color 2
-  value -> color 1
+  threshold -> color 0
+  total -> color 4
+  value -> color 5

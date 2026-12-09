@@ -1,13 +1,13 @@
 Conflict graph:
-  a -> tmp
-  i -> tmp, v
-  result -> tmp
-  tmp -> a, i, result, v
-  v -> i, tmp
+  a -> i, v
+  i -> a, tmp, v
+  result -> 
+  tmp -> i, v
+  v -> a, i, tmp
 
 Greedy coloring:
-  a -> color 1
-  i -> color 2
-  result -> color 1
-  tmp -> color 0
-  v -> color 1
+  a -> color 2
+  i -> color 1
+  result -> color 0
+  tmp -> color 2
+  v -> color 0

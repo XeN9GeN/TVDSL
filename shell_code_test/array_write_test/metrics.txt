@@ -1,0 +1,5 @@
+HW4 SUMMARY METRICS
+
+Instructions:       4 -> 4
+Temporaries ($tN):  0 -> 0
+Used colors:        3

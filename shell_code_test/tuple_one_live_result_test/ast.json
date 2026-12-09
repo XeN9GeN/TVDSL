@@ -1,0 +1,92 @@
+{
+  "functions": [
+    {
+      "type": "Function",
+      "name": "makePair",
+      "params": [{"name": "value", "type": "int"}],
+      "returns": [{"name": "unused", "type": "int"}, {"name": "used", "type": "int"}],
+      "requires": null,
+      "ensures": null,
+      "body": {
+        "type": "Block",
+        "statements": [
+          {
+            "type": "Assign",
+            "target": "unused",
+            "value": {
+              "type": "BinaryOp",
+              "op": "+",
+              "left": {
+                "type": "Var",
+                "name": "value"
+              },
+              "right": {
+                "type": "Int",
+                "value": 100
+              }
+            }
+          },
+          {
+            "type": "Assign",
+            "target": "used",
+            "value": {
+              "type": "BinaryOp",
+              "op": "*",
+              "left": {
+                "type": "Var",
+                "name": "value"
+              },
+              "right": {
+                "type": "Int",
+                "value": 3
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Function",
+      "name": "main",
+      "params": [{"name": "value", "type": "int"}],
+      "returns": [{"name": "result", "type": "int"}],
+      "requires": null,
+      "ensures": null,
+      "body": {
+        "type": "Block",
+        "statements": [
+          {
+            "type": "TupleAssign",
+            "targets": ["ignored", "result"],
+            "call": {
+              "type": "FuncCall",
+              "functionName": "makePair",
+              "args": [
+                {
+                  "type": "Var",
+                  "name": "value"
+                }
+              ]
+            }
+          },
+          {
+            "type": "Assign",
+            "target": "result",
+            "value": {
+              "type": "BinaryOp",
+              "op": "+",
+              "left": {
+                "type": "Var",
+                "name": "result"
+              },
+              "right": {
+                "type": "Int",
+                "value": 1
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "functions": [
+    {
+      "type": "Function",
+      "name": "constants",
+      "params": [],
+      "returns": [{"name": "first", "type": "int"}, {"name": "second", "type": "int"}],
+      "requires": null,
+      "ensures": null,
+      "body": {
+        "type": "Block",
+        "statements": [
+          {
+            "type": "Assign",
+            "target": "first",
+            "value": {
+              "type": "Int",
+              "value": 17
+            }
+          },
+          {
+            "type": "Assign",
+            "target": "second",
+            "value": {
+              "type": "Int",
+              "value": 23
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Function",
+      "name": "main",
+      "params": [],
+      "returns": [{"name": "first", "type": "int"}, {"name": "second", "type": "int"}],
+      "requires": null,
+      "ensures": null,
+      "body": {
+        "type": "Block",
+        "statements": [
+          {
+            "type": "TupleAssign",
+            "targets": ["first", "second"],
+            "call": {
+              "type": "FuncCall",
+              "functionName": "constants",
+              "args": [
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

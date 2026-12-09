@@ -4,6 +4,7 @@ import AST.NodesInterfaces.ASTNode;
 import AST.NodesInterfaces.BaseStmtNode;
 import AST.NodesInterfaces.PredNode;
 
+import java.util.ArrayList;
 import java.util.List;
 
 //класс узла функции

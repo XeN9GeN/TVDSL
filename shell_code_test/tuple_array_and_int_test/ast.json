@@ -1,0 +1,92 @@
+{
+  "functions": [
+    {
+      "type": "Function",
+      "name": "copyAndSelect",
+      "params": [{"name": "data", "type": "int[]"}, {"name": "index", "type": "int"}],
+      "returns": [{"name": "copied", "type": "int[]"}, {"name": "selected", "type": "int"}],
+      "requires": null,
+      "ensures": null,
+      "body": {
+        "type": "Block",
+        "statements": [
+          {
+            "type": "Assign",
+            "target": "copied",
+            "value": {
+              "type": "Var",
+              "name": "data"
+            }
+          },
+          {
+            "type": "Assign",
+            "target": "selected",
+            "value": {
+              "type": "ArrayAccess",
+              "arrayName": "data",
+              "index": {
+                "type": "Var",
+                "name": "index"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Function",
+      "name": "main",
+      "params": [{"name": "data", "type": "int[]"}, {"name": "index", "type": "int"}],
+      "returns": [{"name": "result", "type": "int[]"}, {"name": "selected", "type": "int"}],
+      "requires": null,
+      "ensures": null,
+      "body": {
+        "type": "Block",
+        "statements": [
+          {
+            "type": "TupleAssign",
+            "targets": ["result", "selected"],
+            "call": {
+              "type": "FuncCall",
+              "functionName": "copyAndSelect",
+              "args": [
+                {
+                  "type": "Var",
+                  "name": "data"
+                },
+                {
+                  "type": "Var",
+                  "name": "index"
+                }
+              ]
+            }
+          },
+          {
+            "type": "ArrayAssign",
+            "arrayName": "result",
+            "index": {
+              "type": "Int",
+              "value": 0
+            },
+            "value": {
+              "type": "BinaryOp",
+              "op": "+",
+              "left": {
+                "type": "ArrayAccess",
+                "arrayName": "result",
+                "index": {
+                  "type": "Int",
+                  "value": 0
+                }
+              },
+              "right": {
+                "type": "Var",
+                "name": "selected"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

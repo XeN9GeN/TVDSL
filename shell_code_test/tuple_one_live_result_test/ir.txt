@@ -1,0 +1,11 @@
+Function makePair(value) returns unused, used:
+$t1 = value + 100
+unused = $t1
+$t2 = value * 3
+used = $t2
+Return unused, used
+Function main(value) returns result:
+ignored, result = call makePair, value
+$t3 = result + 1
+result = $t3
+Return result

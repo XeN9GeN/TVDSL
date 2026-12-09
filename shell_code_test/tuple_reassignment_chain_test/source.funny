@@ -1,0 +1,17 @@
+function makePair(value: int) returns first: int, second: int {
+    first = value + 1;
+    second = value + 2;
+}
+
+function combine(a: int, b: int) returns sum: int, difference: int {
+    sum = a + b;
+    difference = b - a;
+}
+
+function main(value: int) returns sum: int, difference: int {
+    first = value;
+    second = value * 2;
+
+    first, second = makePair(value);
+    sum, difference = combine(first, second);
+}

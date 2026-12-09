@@ -1,9 +1,9 @@
 Conflict graph:
-  $t1 -> a, result
-  a -> $t1, result
-  result -> $t1, a
+  $t1 -> 
+  a -> 
+  result -> 
 
 Greedy coloring:
-  $t1 -> color 2
-  a -> color 1
+  $t1 -> color 0
+  a -> color 0
   result -> color 0

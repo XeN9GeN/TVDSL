@@ -1,0 +1,17 @@
+Conflict graph:
+  $t1 -> divisor, value
+  $t2 -> quotient, value
+  $t3 -> quotient
+  divisor -> $t1, quotient, value
+  quotient -> $t2, $t3, divisor, remainder, value
+  remainder -> quotient
+  value -> $t1, $t2, divisor, quotient
+
+Greedy coloring:
+  $t1 -> color 0
+  $t2 -> color 2
+  $t3 -> color 1
+  divisor -> color 2
+  quotient -> color 0
+  remainder -> color 1
+  value -> color 1

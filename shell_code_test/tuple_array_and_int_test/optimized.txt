@@ -1,0 +1,17 @@
+B0 [B0]:
+  Function copyAndSelect(data, index) returns copied, selected:
+  copied = data
+  $t1 = data[index]
+  selected = $t1
+  Return copied, selected
+  successors: none
+
+B1 [B1]:
+  Function main(data, index) returns result, selected:
+  result, selected = call copyAndSelect, data, index
+  $t2 = result[0]
+  $t3 = $t2 + selected
+  result[0] = $t3
+  Return result, selected
+  successors: none
+

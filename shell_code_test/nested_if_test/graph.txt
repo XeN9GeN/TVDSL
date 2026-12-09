@@ -1,13 +1,13 @@
 Conflict graph:
-  $t1 -> a, b, result
-  $t2 -> a, b, result
-  a -> $t1, $t2, b
-  b -> $t1, $t2, a
-  result -> $t1, $t2
+  $t1 -> 
+  $t2 -> 
+  a -> b
+  b -> a
+  result -> 
 
 Greedy coloring:
-  $t1 -> color 1
-  $t2 -> color 1
+  $t1 -> color 0
+  $t2 -> color 0
   a -> color 0
-  b -> color 2
+  b -> color 1
   result -> color 0

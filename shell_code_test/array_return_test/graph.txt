@@ -1,15 +1,15 @@
 Conflict graph:
-  $t1 -> a, tmp
-  a -> $t1, result
-  i -> tmp, v
-  result -> a, tmp
-  tmp -> $t1, i, result, v
-  v -> i, tmp
+  $t1 -> i, v
+  a -> i, v
+  i -> $t1, a, tmp, v
+  result -> 
+  tmp -> i, v
+  v -> $t1, a, i, tmp
 
 Greedy coloring:
-  $t1 -> color 1
-  a -> color 0
-  i -> color 2
-  result -> color 1
-  tmp -> color 0
-  v -> color 1
+  $t1 -> color 2
+  a -> color 2
+  i -> color 1
+  result -> color 0
+  tmp -> color 2
+  v -> color 0
