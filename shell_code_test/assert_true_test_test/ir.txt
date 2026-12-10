@@ -1,0 +1,4 @@
+Function main() returns result:
+assert true
+result = 42
+Return result

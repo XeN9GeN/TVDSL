@@ -1,0 +1,32 @@
+{
+  "functions": [
+    {
+      "type": "Function",
+      "name": "main",
+      "params": [],
+      "returns": [{"name": "result", "type": "int"}],
+      "requires": null,
+      "ensures": null,
+      "body": {
+        "type": "Block",
+        "statements": [
+          {
+            "type": "Assert",
+            "predicate": {
+              "type": "Bool",
+              "value": true
+            }
+          },
+          {
+            "type": "Assign",
+            "target": "result",
+            "value": {
+              "type": "Int",
+              "value": 42
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

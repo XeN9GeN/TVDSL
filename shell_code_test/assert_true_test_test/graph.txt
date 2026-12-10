@@ -1,0 +1,5 @@
+Conflict graph:
+  result -> 
+
+Greedy coloring:
+  result -> color 0

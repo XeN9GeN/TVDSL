@@ -1,0 +1,5 @@
+Function main() returns result:
+temp = 41
+$t1 = temp + 1
+result = $t1
+Return result

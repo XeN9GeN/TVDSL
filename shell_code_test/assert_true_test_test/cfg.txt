@@ -1,0 +1,7 @@
+B0 [B0]:
+  Function main() returns result:
+  assert true
+  result = 42
+  Return result
+  successors: none
+
