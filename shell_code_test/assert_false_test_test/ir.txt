@@ -1,4 +1,0 @@
-Function main() returns result:
-assert false
-result = 42
-Return result

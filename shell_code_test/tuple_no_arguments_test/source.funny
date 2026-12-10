@@ -1,8 +1,0 @@
-function constants() returns first: int, second: int {
-    first = 17;
-    second = 23;
-}
-
-function main() returns first: int, second: int {
-    first, second = constants();
-}

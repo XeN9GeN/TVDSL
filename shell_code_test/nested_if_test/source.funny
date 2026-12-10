@@ -1,7 +1,0 @@
-function main(a: int, b: int) returns result: int {
-    if (a > b) {
-        result = a - b;
-    } else {
-        result = b - a;
-    }
-}

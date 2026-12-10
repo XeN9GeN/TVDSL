@@ -40,3 +40,6 @@ queue_buggy/*.trail
 
 # Compiler output
 output/
+
+# Per-test generated results
+shell_code_test/*_test/

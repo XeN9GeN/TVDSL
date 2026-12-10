@@ -1,4 +1,0 @@
-function main() returns result: int {
-    assert false;
-    result = 42;
-}

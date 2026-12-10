@@ -1,5 +1,0 @@
-Function main(a, i, v) returns result:
-tmp = a
-tmp[i] = v
-result = tmp
-Return result

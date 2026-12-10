@@ -1,3 +1,0 @@
-function main(a: int) returns result: int {
-    result = a + 2 * 3;
-}

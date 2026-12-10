@@ -1,9 +1,0 @@
-Function copyArray(a) returns result:
-result = a
-Return result
-Function main(a, i, v) returns result:
-$t1 = call copyArray, a
-tmp = $t1
-tmp[i] = v
-result = tmp
-Return result

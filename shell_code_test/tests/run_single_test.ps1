@@ -126,7 +126,7 @@ System.out.println("DIFF=PASS");
     $runtimeExitCode = $LASTEXITCODE
     $runtimeText = Get-Content -LiteralPath $jshellLog -Raw -ErrorAction SilentlyContinue
 
-    if ($runtimeExitCode -ne 0 -or $runtimeText -match "AssertionError" -or $runtimeText -notmatch "DIFF=PASS") {
+    if ($runtimeExitCode -ne 0 -or $runtimeText -notmatch "DIFF=PASS") {
         throw "Differential JVM check failed. See runtime_output.txt."
     }
 

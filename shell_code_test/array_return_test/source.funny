@@ -1,8 +1,0 @@
-function copyArray(a: int[]) returns result: int[] {
-    result = a;
-}
-function main(a: int[], i: int, v: int) returns result: int[] {
-    tmp = copyArray(a);
-    tmp[i] = v;
-    result = tmp;
-}

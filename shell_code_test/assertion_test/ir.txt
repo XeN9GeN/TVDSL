@@ -1,5 +1,0 @@
-Function main(a) returns result:
-assert a > 0
-$t1 = a * 2
-result = $t1
-Return result

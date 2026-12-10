@@ -1,6 +1,0 @@
-Block B0:
-  first: [1, 3]
-  second: [2, 3]
-Block B1:
-  first: [1, 2]
-  second: [1, 2]

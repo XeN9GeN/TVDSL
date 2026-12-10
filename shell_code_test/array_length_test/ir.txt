@@ -1,4 +1,0 @@
-Function main(a) returns result:
-$t1 = call length, a
-result = $t1
-Return result

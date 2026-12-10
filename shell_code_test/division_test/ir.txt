@@ -1,5 +1,0 @@
-Function main(a) returns result:
-$t1 = a + 6
-$t2 = $t1 / 3
-result = $t2
-Return result

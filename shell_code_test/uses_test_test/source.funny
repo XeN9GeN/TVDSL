@@ -1,4 +1,0 @@
-function main() returns result: int uses temp: int {
-    temp = 41;
-    result = temp + 1;
-}
