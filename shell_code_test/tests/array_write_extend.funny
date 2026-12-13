@@ -1,0 +1,4 @@
+function main() returns a: int[] {
+    a[0] = 42;
+    a[3] = 17;
+}

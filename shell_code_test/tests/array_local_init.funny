@@ -1,0 +1,5 @@
+function main() returns result: int[] uses local: int[] {
+    local[0] = 42;
+    local[3] = 17;
+    result = local;
+}

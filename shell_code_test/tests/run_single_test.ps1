@@ -1,7 +1,8 @@
 ﻿param(
     [Parameter(Mandatory = $true)][string]$Name,
-    [Parameter(Mandatory = $true)][string]$Invocation,
-    [Parameter(Mandatory = $true)][string]$Expected
+    [Parameter(Mandatory = $false)][string]$Invocation,
+    [Parameter(Mandatory = $false)][string]$Expected,
+    [Parameter(Mandatory = $false)][string]$ExpectedCompileError
 )
 $ErrorActionPreference = "Stop"
 $testsDirectory = $PSScriptRoot
@@ -48,7 +49,20 @@ try {
 
     $compileExitCode = $LASTEXITCODE
     if ($compileExitCode -ne 0) {
+        if ($ExpectedCompileError) {
+            $compilerOutput = Get-Content -LiteralPath $compilerLog -Raw
+
+            if ($compilerOutput -match [regex]::Escape($ExpectedCompileError)) {
+                Write-Output ($Name + ": EXPECTED_COMPILE_FAILURE=PASS")
+                return
+            }
+        }
+
         throw "Funny compilation failed with exit code $compileExitCode. See compiler_output.txt."
+    }
+
+    if ($ExpectedCompileError) {
+        throw "Expected compilation to fail, but it succeeded."
     }
 
     if (!(Test-Path (Join-Path $generatedDirectory "FunnyProgram.class"))) {

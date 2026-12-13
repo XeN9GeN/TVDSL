@@ -57,6 +57,14 @@ public class CheckAnalyzer {
         Scope local_scope = new Scope(globalfunc_scope);
         declaredLocals.clear();
 
+        if (f.returns.size() > 1
+                && f.returns.stream().anyMatch(value -> !Scope.INT.equals(value.type))) {
+            errors.add(new SemanticError(
+                    "Functions with multiple return values must return only int values (JVM ABI: int[])",
+                    f.line,
+                    f.col
+            ));
+        }
 
         for(ParamNode p: f.params){//read only
             if(local_scope.isDeclared(p.name)){

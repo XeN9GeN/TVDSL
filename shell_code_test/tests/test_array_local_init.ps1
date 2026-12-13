@@ -1,0 +1,1 @@
+& (Join-Path $PSScriptRoot "run_single_test.ps1") -Name "array_local_init" -Invocation 'java.util.Arrays.toString((int[]) Class.forName("FunnyProgram").getMethod("main").invoke(null))' -Expected "[42, 0, 0, 17]"

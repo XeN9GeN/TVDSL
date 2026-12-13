@@ -22,12 +22,13 @@ public class JVMInstructionGenerator implements Opcodes {
     private final JVMVariableTable variables;
     private final String owner;
     private final String returnDescriptor;
+    private final int tupleReturnSize;
     private final Map<String, String> functionDescriptors;
     private final Map<String, Label> labels = new HashMap<>();
 
 
     public JVMInstructionGenerator(MethodVisitor visitor, JVMVariableTable variables, String owner, String returnDescriptor,
-            Map<String, String> functionDescriptors) {
+            Map<String, String> functionDescriptors, int tupleReturnSize) {
 
         if (visitor == null || variables == null || owner == null || returnDescriptor == null || functionDescriptors == null) {
             throw new IllegalArgumentException("Arguments cannot be null");
@@ -38,6 +39,7 @@ public class JVMInstructionGenerator implements Opcodes {
         this.owner = owner;
         this.returnDescriptor = returnDescriptor;
         this.functionDescriptors = functionDescriptors;
+        this.tupleReturnSize = tupleReturnSize;
     }
 
 
@@ -175,7 +177,16 @@ public class JVMInstructionGenerator implements Opcodes {
 
     private void generateArrayWrite(String array, String index, String value) {
         emitLoadOperand(array);
-        emitArrayCopy();
+
+        visitor.visitInsn(DUP);
+        visitor.visitInsn(ARRAYLENGTH);
+
+        emitLoadOperand(index);
+        emitConstant(1);
+        visitor.visitInsn(IADD);
+
+        visitor.visitMethodInsn(INVOKESTATIC, "java/lang/Math", "max", "(II)I", false);
+        visitor.visitMethodInsn(INVOKESTATIC, "java/util/Arrays", "copyOf", "([II)[I", false);
 
         visitor.visitInsn(DUP);
         emitLoadOperand(index);
@@ -328,29 +339,30 @@ public class JVMInstructionGenerator implements Opcodes {
             throw new IllegalArgumentException("Expected return value");
         }
 
-        if (returnDescriptor.equals("[Ljava/lang/Object;")) {//tuple
+        // Кортеж целых чисел возвращается как int[].
+        if (tupleReturnSize > 1) {
+            if (!returnDescriptor.equals("[I")) {
+                throw new IllegalArgumentException("Tuple return must use int[] ABI");
+            }
+
             String[] values = value.split("\\s*,\\s*");
 
-            visitor.visitIntInsn(BIPUSH, values.length);
-            visitor.visitTypeInsn(ANEWARRAY, "java/lang/Object");
+            if (values.length != tupleReturnSize) {
+                throw new IllegalArgumentException("Incorrect number of tuple return values");
+            }
+
+            emitConstant(values.length);
+            visitor.visitIntInsn(NEWARRAY, T_INT);
 
             for (int i = 0; i < values.length; i++) {
+                if (!variables.getType(values[i]).equals("int")) {
+                    throw new IllegalArgumentException("Tuple values must be int");
+                }
+
                 visitor.visitInsn(DUP);
                 emitConstant(i);
-
                 emitLoadOperand(values[i]);
-
-                String type = variables.getType(values[i]);
-
-                if (type.equals("int")) {
-                    visitor.visitMethodInsn(INVOKESTATIC, "java/lang/Integer", "valueOf",
-                            "(I)Ljava/lang/Integer;", false);
-                }
-                else if (!type.equals("int[]")) {
-                    throw new IllegalArgumentException("Unsupported tuple return type: " + type);
-                }
-
-                visitor.visitInsn(AASTORE);
+                visitor.visitInsn(IASTORE);
             }
 
             visitor.visitInsn(ARETURN);
@@ -371,23 +383,23 @@ public class JVMInstructionGenerator implements Opcodes {
     }
 
     private void generateTupleFunctionCall(String targetsText, String expression) {
-
         String[] parts = expression.split(",", 2);
         String functionName = parts[0].trim();
 
         String descriptor = functionDescriptors.get(functionName);
         if (descriptor == null) {
-            throw new IllegalArgumentException(
-                    "Unknown function: " + functionName
-            );
+            throw new IllegalArgumentException("Unknown function: " + functionName);
         }
-        if (!Type.getReturnType(descriptor).getDescriptor().equals("[Ljava/lang/Object;")) {
+
+        if (!Type.getReturnType(descriptor).getDescriptor().equals("[I")) {
             throw new IllegalArgumentException(
-                    "Function does not return multiple values: " + functionName);
+                    "Function does not return an int tuple: " + functionName);
         }
 
         Type[] argumentTypes = Type.getArgumentTypes(descriptor);
-        String[] arguments = parts.length > 1 ? parts[1].split("\\s*,\\s*") : new String[0];
+        String[] arguments = parts.length > 1
+                ? parts[1].split("\\s*,\\s*")
+                : new String[0];
 
         if (arguments.length != argumentTypes.length) {
             throw new IllegalArgumentException("Wrong number of arguments for function: " + functionName);
@@ -396,33 +408,24 @@ public class JVMInstructionGenerator implements Opcodes {
         for (String argument : arguments) {
             emitLoadOperand(argument.trim());
         }
+
         visitor.visitMethodInsn(INVOKESTATIC, owner, functionName, descriptor, false);
 
         String[] targets = targetsText.split("\\s*,\\s*");
 
         for (int i = 0; i < targets.length; i++) {
             String target = targets[i].trim();
-            String targetType = variables.getType(target);
+
+            if (!variables.getType(target).equals("int")) {
+                throw new IllegalArgumentException("Tuple targets must be int");
+            }
 
             visitor.visitInsn(DUP);
             emitConstant(i);
-            visitor.visitInsn(AALOAD);
-
-            if (targetType.equals("int")) {
-                visitor.visitTypeInsn(CHECKCAST, "java/lang/Integer");
-                visitor.visitMethodInsn(INVOKEVIRTUAL, "java/lang/Integer", "intValue",
-                        "()I", false);
-            }
-            else if (targetType.equals("int[]")) {
-                visitor.visitTypeInsn(CHECKCAST, "[I");
-                emitArrayCopy();
-            }
-            else {
-                throw new IllegalArgumentException("Unsupported tuple target type: " + targetType);
-            }
-
+            visitor.visitInsn(IALOAD);
             emitStore(target);
         }
+
         visitor.visitInsn(POP);
     }
 

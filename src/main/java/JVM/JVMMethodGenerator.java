@@ -53,7 +53,12 @@ public class JVMMethodGenerator implements Opcodes {
             descriptor.append(JVMTypeMapper.toDescriptor(function.returns.get(0).type));
         }
         else {
-            descriptor.append("[Ljava/lang/Object;");
+            if (function.returns.stream().anyMatch(value -> !"int".equals(value.type))) {
+                throw new IllegalArgumentException(
+                        "Multiple return values must return only int values (JVM ABI: int[])");
+            }
+
+            descriptor.append("[I");
         }
         return descriptor.toString();
     }
@@ -76,8 +81,19 @@ public class JVMMethodGenerator implements Opcodes {
 
         visitor.visitCode();
 
+        for (Map.Entry<String, String> entry : variables.getTypes().entrySet()) {
+            boolean isParameter = function.params.stream()
+                    .anyMatch(param -> param.name.equals(entry.getKey()));
+
+            if ("int[]".equals(entry.getValue()) && !isParameter) {
+                visitor.visitInsn(ICONST_0);
+                visitor.visitIntInsn(NEWARRAY, T_INT);
+                visitor.visitVarInsn(ASTORE, variables.getSlot(entry.getKey()));
+            }
+        }
+
         JVMInstructionGenerator generator = new JVMInstructionGenerator(visitor, variables, owner,
-                Type.getReturnType(descriptor).getDescriptor(), functionDescriptors);
+                Type.getReturnType(descriptor).getDescriptor(), functionDescriptors, function.returns.size());
 
         generator.generate(instructions);
 

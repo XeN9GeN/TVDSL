@@ -1,1 +1,1 @@
-& (Join-Path $PSScriptRoot "run_single_test.ps1") -Name "tuple_reassignment_chain" -Invocation 'java.util.Arrays.deepToString((Object[]) Class.forName("FunnyProgram").getMethod("main", int.class).invoke(null, 5))' -Expected "[13, 1]"
+& (Join-Path $PSScriptRoot "run_single_test.ps1") -Name "tuple_reassignment_chain" -Invocation 'java.util.Arrays.toString((int[]) Class.forName("FunnyProgram").getMethod("main", int.class).invoke(null, 5))' -Expected "[13, 1]"

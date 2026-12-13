@@ -1,1 +1,1 @@
-& (Join-Path $PSScriptRoot "run_single_test.ps1") -Name "tuple_two_ints" -Invocation 'java.util.Arrays.deepToString((Object[]) Class.forName("FunnyProgram").getMethod("main", int.class, int.class).invoke(null, 29, 6))' -Expected "[4, 5]"
+& (Join-Path $PSScriptRoot "run_single_test.ps1") -Name "tuple_two_ints" -Invocation 'java.util.Arrays.toString((int[]) Class.forName("FunnyProgram").getMethod("main", int.class, int.class).invoke(null, 29, 6))' -Expected "[4, 5]"
