@@ -44,10 +44,30 @@ try {
 
     $compilerLog = Join-Path $resultDirectory "compiler_output.txt"
 
-    & java -cp $javaClasspath Main $sourceFile --show=all *> $compilerLog
+    $stdoutFile = Join-Path $resultDirectory "compiler_stdout.txt"
+    $stderrFile = Join-Path $resultDirectory "compiler_stderr.txt"
 
+    $process = Start-Process `
+    -FilePath "java" `
+    -ArgumentList @("-cp", $javaClasspath, "Main", $sourceFile, "--show=all") `
+    -NoNewWindow `
+    -Wait `
+    -PassThru `
+    -RedirectStandardOutput $stdoutFile `
+    -RedirectStandardError $stderrFile
 
-    $compileExitCode = $LASTEXITCODE
+    $compileExitCode = $process.ExitCode
+
+    $compilerOutput = (
+    (Get-Content -LiteralPath $stdoutFile -Raw -ErrorAction SilentlyContinue) +
+            (Get-Content -LiteralPath $stderrFile -Raw -ErrorAction SilentlyContinue)
+    )
+
+    [System.IO.File]::WriteAllText(
+            $compilerLog,
+            $compilerOutput,
+            [System.Text.UTF8Encoding]::new($false)
+    )
     if ($compileExitCode -ne 0) {
         if ($ExpectedCompileError) {
             $compilerOutput = Get-Content -LiteralPath $compilerLog -Raw
