@@ -1,1 +1,1 @@
-& (Join-Path $PSScriptRoot "run_single_test.ps1") -Name "array_write_extend" -Invocation 'java.util.Arrays.toString((int[]) Class.forName("FunnyProgram").getMethod("main").invoke(null))' -Expected "[42, 0, 0, 17]"
+& (Join-Path $PSScriptRoot "run_single_test.ps1") -Name "array_write_extend" -Invocation 'java.util.Arrays.toString(toIntArray(Class.forName("FunnyProgram").getMethod("main").invoke(null)))' -Expected "[42, 0, 0, 17]"

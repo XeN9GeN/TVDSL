@@ -9,7 +9,7 @@ public class JVMTypeMapper {
 
         return switch (funnyType) {
             case "int" -> "I";
-            case "int[]" -> "[I";
+            case "int[]" -> "LImmutableIntArray;";
             default -> throw new IllegalArgumentException("Unsupported Funny type: " + funnyType);
         };
     }

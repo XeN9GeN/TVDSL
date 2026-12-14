@@ -55,15 +55,6 @@ public class CFGBlocks {
             Block block = blocks.get(i);
             String last_instance = block.label_body.getLast();//last sentence in this block
 
-            if(last_instance.startsWith("goto ")){
-                String target_label = last_instance.substring(5).trim();//to which label goto
-                Block target_block = labelToBlock.get(target_label);
-
-                if(target_block!=null){
-                    block.addBlockTo(target_block);
-                }
-            }
-
             if (last_instance.startsWith("Return")) {
                 continue;
             }
@@ -73,8 +64,7 @@ public class CFGBlocks {
                 Block target_block = labelToBlock.get(target_label);
 
                 if (target_block == null) {
-                    throw new IllegalStateException(
-                            "Unknown label: " + target_label);
+                    throw new IllegalStateException("Unknown label: " + target_label);
                 }
 
                 block.addBlockTo(target_block);

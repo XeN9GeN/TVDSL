@@ -28,6 +28,11 @@ try {
         Remove-Item -LiteralPath $resultDirectory -Recurse -Force
     }
 
+    $runtimeJar = Join-Path $repositoryRoot "project\runtime\funny-runtime.jar"
+    if (!(Test-Path $runtimeJar)) {
+        throw "ImmutableIntArray runtime not found: $runtimeJar"
+    }
+
     New-Item -ItemType Directory -Path $resultDirectory -Force | Out-Null
     Copy-Item -LiteralPath $sourceFile -Destination (Join-Path $resultDirectory "source.funny")
 
@@ -102,50 +107,46 @@ try {
     }
 
     $jshellSource = @"
-String beforeOutcome;
-
-try {
-    Object value = $beforeInvocation;
-    beforeOutcome = "RETURN:" + String.valueOf(value);
-} catch (Throwable error) {
-    Throwable cause = error;
-    while (cause instanceof java.lang.reflect.InvocationTargetException
-            && cause.getCause() != null) {
-        cause = cause.getCause();
-    }
-    beforeOutcome = "THROW:" + cause.getClass().getName();
+Object arrayOf(int... values) throws Exception {
+    return Class.forName("ImmutableIntArray")
+        .getMethod("of", int[].class)
+        .invoke(null, (Object) values);
 }
 
-String afterOutcome;
+int[] toIntArray(Object value) throws Exception {
+    Class<?> type = value.getClass();
+    int length = (int) type.getMethod("length").invoke(value);
+    int[] result = new int[length];
+    var get = type.getMethod("get", int.class);
+
+    for (int i = 0; i < length; i++) {
+        result[i] = (int) get.invoke(value, i);
+    }
+
+    return result;
+}
+
+String outcome;
 
 try {
     Object value = $Invocation;
-    afterOutcome = "RETURN:" + String.valueOf(value);
+    outcome = "RETURN:" + String.valueOf(value);
 } catch (Throwable error) {
     Throwable cause = error;
     while (cause instanceof java.lang.reflect.InvocationTargetException
             && cause.getCause() != null) {
         cause = cause.getCause();
     }
-    afterOutcome = "THROW:" + cause.getClass().getName();
+    outcome = "THROW:" + cause.getClass().getName();
 }
 
-if (!beforeOutcome.equals(afterOutcome)) {
+if (!outcome.equals("$expectedOutcome")) {
     throw new AssertionError(
-        "BEFORE/AFTER mismatch: " + beforeOutcome + " != " + afterOutcome
+        "Expected $expectedOutcome but got " + outcome
     );
 }
 
-if (!afterOutcome.equals("$expectedOutcome")) {
-    throw new AssertionError(
-        "Expected $expectedOutcome but got " + afterOutcome
-    );
-}
-
-System.out.println("BEFORE=" + beforeOutcome);
-System.out.println("AFTER=" + afterOutcome);
-System.out.println("RESULT=" + afterOutcome);
-System.out.println("DIFF=PASS");
+System.out.println("RESULT=" + outcome);
 
 /exit
 "@

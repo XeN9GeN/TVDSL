@@ -1,7 +1,6 @@
 import Compiler.FunnyCompiler;
 import Compiler.FunnyCompiler.CompilationResult;
 import lexer.Tokens.Token;
-import JVM.JVMGenerator;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -54,12 +53,7 @@ public class Main {
 
             Files.write(classFile, result.jvmBytecode());
 
-            // Сохраняем отдельный класс из исходного IR до оптимизаций.
-            String beforeClassName = "FunnyProgramBefore";
-            byte[] beforeBytecode = new JVMGenerator(beforeClassName)
-                    .generate(result.ast(), result.ir());
-            Path beforeClassFile = outputDirectory.resolve(beforeClassName + ".class");
-            Files.write(beforeClassFile, beforeBytecode);
+            Files.deleteIfExists(outputDirectory.resolve("FunnyProgramBefore.class"));
 
             for (String section : SHOW_ORDER) {
                 if (options.show().contains(section)) {

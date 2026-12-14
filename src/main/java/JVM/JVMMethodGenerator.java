@@ -88,6 +88,8 @@ public class JVMMethodGenerator implements Opcodes {
             if ("int[]".equals(entry.getValue()) && !isParameter) {
                 visitor.visitInsn(ICONST_0);
                 visitor.visitIntInsn(NEWARRAY, T_INT);
+                visitor.visitMethodInsn(INVOKESTATIC, "ImmutableIntArray", "of",
+                        "([I)LImmutableIntArray;", false);
                 visitor.visitVarInsn(ASTORE, variables.getSlot(entry.getKey()));
             }
         }
@@ -125,7 +127,7 @@ public class JVMMethodGenerator implements Opcodes {
 
                 String type = switch (returnDescriptor) {
                     case "I" -> "int";
-                    case "[I" -> "int[]";
+                    case "LImmutableIntArray;" -> "int[]";
                     default -> throw new IllegalArgumentException("Unsupported function return type: " + returnDescriptor);
                 };
 

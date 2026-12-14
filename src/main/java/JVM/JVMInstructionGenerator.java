@@ -123,7 +123,7 @@ public class JVMInstructionGenerator implements Opcodes {
 
         Matcher arrayRead = ARRAY_READ.matcher(instruction);
         if (arrayRead.matches()) {
-            generateArrayRead(arrayRead.group(1),arrayRead.group(2),arrayRead.group(3));
+            generateArrayRead(arrayRead.group(1), arrayRead.group(2), arrayRead.group(3));
             return;
         }
 
@@ -144,12 +144,6 @@ public class JVMInstructionGenerator implements Opcodes {
             emitStore(target);
             return;
         }
-
-        emitLoadOperand(expression);
-        if (variables.getType(target).equals("int[]")) {
-            emitArrayCopy();
-        }
-        emitStore(target);
     }
 
     private void generateBinaryOperation(String target, String left, String operator, String right) {
@@ -171,28 +165,16 @@ public class JVMInstructionGenerator implements Opcodes {
     private void generateArrayRead(String target, String array, String index) {
         emitLoadOperand(array);
         emitLoadOperand(index);
-        visitor.visitInsn(IALOAD);
+        visitor.visitMethodInsn(INVOKEVIRTUAL, "ImmutableIntArray", "get", "(I)I", false);
         emitStore(target);
     }
 
     private void generateArrayWrite(String array, String index, String value) {
         emitLoadOperand(array);
-
-        visitor.visitInsn(DUP);
-        visitor.visitInsn(ARRAYLENGTH);
-
-        emitLoadOperand(index);
-        emitConstant(1);
-        visitor.visitInsn(IADD);
-
-        visitor.visitMethodInsn(INVOKESTATIC, "java/lang/Math", "max", "(II)I", false);
-        visitor.visitMethodInsn(INVOKESTATIC, "java/util/Arrays", "copyOf", "([II)[I", false);
-
-        visitor.visitInsn(DUP);
         emitLoadOperand(index);
         emitLoadOperand(value);
-        visitor.visitInsn(IASTORE);
-
+        visitor.visitMethodInsn(INVOKEVIRTUAL, "ImmutableIntArray", "with",
+                "(II)LImmutableIntArray;", false);
         emitStore(array);
     }
 
@@ -207,8 +189,7 @@ public class JVMInstructionGenerator implements Opcodes {
                 return;
             }
 
-            throw new IllegalArgumentException(
-                    "Unknown function: " + functionName);
+            throw new IllegalArgumentException("Unknown function: " + functionName);
         }
 
         Type[] argumentTypes = Type.getArgumentTypes(descriptor);
@@ -234,9 +215,6 @@ public class JVMInstructionGenerator implements Opcodes {
         if (returnType.getSort() == Type.VOID) {
             throw new IllegalArgumentException("Function has no return value: " + functionName);
         }
-        if (returnType.getDescriptor().equals("[I")) {
-            emitArrayCopy();
-        }
         emitStore(target);
     }
 
@@ -246,7 +224,7 @@ public class JVMInstructionGenerator implements Opcodes {
         }
 
         emitLoadOperand(parts[1].trim());
-        visitor.visitInsn(ARRAYLENGTH);
+        visitor.visitMethodInsn(INVOKEVIRTUAL, "ImmutableIntArray", "length", "()I", false);
         emitStore(target);
     }
 
@@ -472,14 +450,6 @@ public class JVMInstructionGenerator implements Opcodes {
         } else {
             visitor.visitLdcInsn(value);
         }
-    }
-
-    private void emitArrayCopy() {
-        visitor.visitInsn(DUP);
-        visitor.visitInsn(ARRAYLENGTH);
-
-        visitor.visitMethodInsn(INVOKESTATIC, "java/util/Arrays", "copyOf", "([II)[I", false
-        );
     }
 
     private Label getLabel(String name) {
