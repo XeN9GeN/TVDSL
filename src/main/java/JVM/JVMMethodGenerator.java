@@ -127,7 +127,7 @@ public class JVMMethodGenerator implements Opcodes {
 
                 String type = switch (returnDescriptor) {
                     case "I" -> "int";
-                    case "LImmutableIntArray;" -> "int[]";
+                    case "LImmutableIntArray;", "[I" -> "int[]";
                     default -> throw new IllegalArgumentException("Unsupported function return type: " + returnDescriptor);
                 };
 

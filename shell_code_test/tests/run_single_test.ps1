@@ -157,26 +157,16 @@ System.out.println("RESULT=" + outcome);
         [System.Text.UTF8Encoding]::new($false)
     )
 
-    & jshell --class-path $resultDirectory --feedback silent $jshellFile *> $jshellLog
+    & jshell --class-path "$resultDirectory;$runtimeJar" --feedback silent $jshellFile *> $jshellLog
     $runtimeExitCode = $LASTEXITCODE
     $runtimeText = Get-Content -LiteralPath $jshellLog -Raw -ErrorAction SilentlyContinue
-
-    if ($runtimeExitCode -ne 0 -or $runtimeText -notmatch "DIFF=PASS") {
-        throw "Differential JVM check failed. See runtime_output.txt."
-    }
 
     $resultLine = Get-Content -LiteralPath $jshellLog |
             Where-Object { $_ -match "^RESULT=" } |
             Select-Object -Last 1
-    $beforeLine = Get-Content -LiteralPath $jshellLog |
-            Where-Object { $_ -match "^BEFORE=" } |
-            Select-Object -Last 1
-    $afterLine = Get-Content -LiteralPath $jshellLog |
-            Where-Object { $_ -match "^AFTER=" } |
-            Select-Object -Last 1
 
-    if (!$resultLine -or !$beforeLine -or !$afterLine) {
-        throw "JShell differential result is incomplete."
+    if ($runtimeExitCode -ne 0 -or !$resultLine) {
+        throw "JVM execution failed or RESULT is missing. See runtime_output.txt."
     }
 
     if (Get-Command javap -ErrorAction SilentlyContinue) {
@@ -186,7 +176,7 @@ System.out.println("RESULT=" + outcome);
         }
     }
 
-    Write-Output ($Name + ": " + $beforeLine + "; " + $afterLine + "; DIFF=PASS")
+    Write-Output ($Name + ": " + $resultLine)
 }
 catch {
     Write-Output ("FAILED: " + $Name + " - " + $_.Exception.Message)

@@ -144,6 +144,9 @@ public class JVMInstructionGenerator implements Opcodes {
             emitStore(target);
             return;
         }
+
+        emitLoadOperand(expression);
+        emitStore(target);
     }
 
     private void generateBinaryOperation(String target, String left, String operator, String right) {

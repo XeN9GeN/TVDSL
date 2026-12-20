@@ -1,1 +1,1 @@
-& (Join-Path $PSScriptRoot "run_single_test.ps1") -Name "array_read" -Invocation '	"Class.forName(""FunnyProgram"").getMethod(""main"", Class.forName(""ImmutableIntArray""), int.class).invoke(null, arrayOf(4, 7, 9), 1)"' -Expected "7"
+& (Join-Path $PSScriptRoot "run_single_test.ps1") -Name "array_read" -Invocation 'Class.forName("FunnyProgram").getMethod("main", Class.forName("ImmutableIntArray"), int.class).invoke(null, arrayOf(4, 7, 9), 1)' -Expected "7"
