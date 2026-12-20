@@ -1,18 +1,32 @@
-
 package HW4.Optimizations;
 
 import HW4.Blocks.Block;
+import TV.TranslationValidator;
+import TV.ValidationResult;
 
 import java.util.*;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 public class Optimizer {
     private final Predicate<Block> applyFoldConst = FoldConst::applyFoldConst;
     private final Predicate<Block> applySimAlg = SimplifyAlgem::applySimAlg;
     private final BiPredicate<Block, Set<String>> applyDCE = LDCE::applyDCE;
+    private final TranslationValidator validator;
+    private final List<ValidationResult> validationResults = new ArrayList<>();
 
-    public Optimizer(){}
+    public Optimizer() {
+        this(new TranslationValidator());
+    }
+
+    public Optimizer(TranslationValidator validator) {
+        this.validator = Objects.requireNonNull(validator);
+    }
+
+    public List<ValidationResult> getValidationResults() {
+        return List.copyOf(validationResults);
+    }
 
     public void optimize(List<Block> blockList, boolean foldConst, boolean simpleAlg, boolean DCE, Set<String> liveOutVars) {
         if (blockList == null || blockList.isEmpty()) {
@@ -35,11 +49,11 @@ public class Optimizer {
             changed = false;
 
             for (Block block : blockList) {
-                if (foldConst && applyFoldConst.test(block)) {
+                if (foldConst && applyValidated(block, "FoldConst", Set.of(), true, () -> applyFoldConst.test(block))) {
                     changed = true;
                 }
 
-                if (simpleAlg && applySimAlg.test(block)) {
+                if (simpleAlg && applyValidated(block, "SimplifyAlgem", Set.of(), true, () -> applySimAlg.test(block))) {
                     changed = true;
                 }
             }
@@ -52,7 +66,6 @@ public class Optimizer {
 
                     for (int i = blockCount - 1; i >= 0; i--) {
                         Block block = blockList.get(i);
-
                         Set<String> newLiveOut = new HashSet<>();
 
                         if (block.blocks_to.isEmpty() && liveOutVars != null) {
@@ -86,11 +99,39 @@ public class Optimizer {
                 }
 
                 for (int i = blockCount - 1; i >= 0; i--) {
-                    if (applyDCE.test(blockList.get(i), liveOut.get(i))) {
+                    Block block = blockList.get(i);
+                    Set<String> observable = Set.copyOf(liveOut.get(i));
+
+                    if (applyValidated(block, "LDCE", observable, false, () -> applyDCE.test(block, observable))) {
                         changed = true;
                     }
                 }
             }
         }
+    }
+
+    private boolean applyValidated(
+            Block block,
+            String passName,
+            Set<String> observableVariables,
+            boolean compareAllAssigned,
+            Supplier<Boolean> optimization) {
+
+        List<String> before = new ArrayList<>(block.label_body);
+        if (!optimization.get()) {
+            return false;
+        }
+
+        ValidationResult result = validator.validate(before, block.label_body, observableVariables, compareAllAssigned)
+                .withContext(passName, block.label);
+        validationResults.add(result);
+
+        if (result.isEquivalent()) {
+            return true;
+        }
+
+        block.label_body.clear();
+        block.label_body.addAll(before);
+        return false;
     }
 }

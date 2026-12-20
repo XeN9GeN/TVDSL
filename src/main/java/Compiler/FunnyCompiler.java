@@ -14,6 +14,7 @@ import HW4.LifeInterval;
 import HW4.IRCode.IRGeneration;
 import HW4.Optimizations.Optimizer;
 import JVM.JVMGenerator;
+import TV.ValidationResult;
 import lexer.FunnyLexer;
 import lexer.Tokens.Token;
 
@@ -41,7 +42,8 @@ public final class FunnyCompiler {
             Map<Integer, Map<String, LifeInterval>> intervals,
             Map<String, Set<String>> conflictGraph,
             Map<String, Integer> colors,
-            byte[] jvmBytecode) {
+            byte[] jvmBytecode,
+            List<ValidationResult> validationResults) {
     }
 
     public CompilationResult compile(String source) {
@@ -65,35 +67,30 @@ public final class FunnyCompiler {
 
         CheckAnalyzer analyzer = new CheckAnalyzer();
         analyzer.analyze(ast);
-
         List<SemanticError> semanticErrors = analyzer.getErrors();
 
         if (!semanticErrors.isEmpty()) {
             String details = semanticErrors.stream().map(SemanticError::toString).collect(Collectors.joining("\n"));
-
             throw new CompilationException("Семантические ошибки:\n" + details);
         }
 
         String astJson = ASTPrinter.toJson(ast);
-
         IRGeneration irGeneration = new IRGeneration(ast);
         irGeneration.generateProgram(ast);
 
         List<String> ir = List.copyOf(irGeneration.getGeneratedCode());
-
         List<Block> cfg = CFGBlocks.buildCFG(ir);
         List<Block> optimizedCfg = CFGBlocks.buildCFG(ir);
 
-        new Optimizer().optimize(optimizedCfg, true, true, true, Set.of());
+        Optimizer optimizer = new Optimizer();
+        optimizer.optimize(optimizedCfg, true, true, true, Set.of());
 
         List<String> optimizedIR = new ArrayList<>();
-
         for (Block block : optimizedCfg) {
             optimizedIR.addAll(block.label_body);
         }
 
         byte[] jvmBytecode = new JVMGenerator(JVM_CLASS_NAME).generate(ast, optimizedIR);
-
         LifeInterval.LivenessResult liveness = LifeInterval.analyzeCFG(optimizedCfg);
         Map<Integer, Map<String, LifeInterval>> intervals = liveness.intervals();
 
@@ -113,13 +110,11 @@ public final class FunnyCompiler {
                 Map.copyOf(intervals),
                 Map.copyOf(graphCopy),
                 Map.copyOf(graph.greedyColoring()),
-                jvmBytecode);
+                jvmBytecode,
+                optimizer.getValidationResults());
     }
 
-
-
     public static String formatMetrics(CompilationResult result) {
-
         List<String> optimizedIR = new ArrayList<>();
 
         for (Block block : result.optimizedCfg()) {
@@ -128,10 +123,8 @@ public final class FunnyCompiler {
 
         long instructionsBefore = countInstructions(result.ir());
         long instructionsAfter = countInstructions(optimizedIR);
-
         int temporariesBefore = countTemporaries(result.ir());
         int temporariesAfter = countTemporaries(optimizedIR);
-
         int usedColors = new HashSet<>(result.colors().values()).size();
 
         return """
@@ -179,7 +172,6 @@ public final class FunnyCompiler {
             Block block = blocks.get(i);
 
             result.append("B").append(i).append(" [").append(block.label).append("]:\n");
-
             for (String instruction : block.label_body) {
                 result.append("  ").append(instruction).append("\n");
             }
@@ -188,8 +180,7 @@ public final class FunnyCompiler {
 
             if (block.blocks_to.isEmpty()) {
                 result.append("none");
-            }
-            else {
+            } else {
                 result.append(block.blocks_to.stream().map(successor -> "B" + blocks.indexOf(successor)
                                 + " [" + successor.label + "]").collect(Collectors.joining(", ")));
             }
@@ -200,19 +191,15 @@ public final class FunnyCompiler {
         return result.toString();
     }
 
-    public static String formatIntervals(
-            Map<Integer, Map<String, LifeInterval>> intervals) {
-
+    public static String formatIntervals(Map<Integer, Map<String, LifeInterval>> intervals) {
         StringBuilder result = new StringBuilder();
 
         intervals.keySet().stream().sorted().forEach(blockIndex -> {
             result.append("Block B").append(blockIndex).append(":\n");
-
             Map<String, LifeInterval> blockIntervals = intervals.get(blockIndex);
 
             blockIntervals.keySet().stream().sorted().forEach(name -> {
                 LifeInterval interval = blockIntervals.get(name);
-
                 result.append("  ").append(name).append(": [").append(interval.getStart())
                         .append(", ").append(interval.getEnd()).append("]\n");
             });
@@ -221,10 +208,7 @@ public final class FunnyCompiler {
         return result.toString();
     }
 
-    public static String formatGraph(
-            Map<String, Set<String>> graph,
-            Map<String, Integer> colors) {
-
+    public static String formatGraph(Map<String, Set<String>> graph, Map<String, Integer> colors) {
         StringBuilder result = new StringBuilder("Conflict graph:\n");
 
         graph.keySet().stream().sorted().forEach(name ->
@@ -232,7 +216,6 @@ public final class FunnyCompiler {
                                 .collect(Collectors.joining(", "))).append("\n"));
 
         result.append("\nGreedy coloring:\n");
-
         colors.keySet().stream().sorted().forEach(name ->
                 result.append("  ").append(name).append(" -> color ").append(colors.get(name)).append("\n"));
 

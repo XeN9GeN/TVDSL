@@ -1,0 +1,3 @@
+Function main(a) returns r:
+r = a + 0
+Return r
