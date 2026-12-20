@@ -11,7 +11,6 @@ import java.util.function.Supplier;
 
 public class Optimizer {
     private final Predicate<Block> applyFoldConst = FoldConst::applyFoldConst;
-    private final Predicate<Block> applySimAlg = SimplifyAlgem::applySimAlg;
     private final BiPredicate<Block, Set<String>> applyDCE = LDCE::applyDCE;
     private final TranslationValidator validator;
     private final List<ValidationResult> validationResults = new ArrayList<>();
@@ -49,13 +48,18 @@ public class Optimizer {
             changed = false;
 
             for (Block block : blockList) {
-                if (foldConst && applyValidated(block, "FoldConst", Set.of(), true, () -> applyFoldConst.test(block))) {
+                if (foldConst && applyFoldConst.test(block)) {
                     changed = true;
                 }
 
-                if (simpleAlg && applyValidated(block, "SimplifyAlgem", Set.of(), true, () -> applySimAlg.test(block))) {
+                if (simpleAlg && applyValidated(block, "SimplifyAlgem", Set.of(),true,
+                                () -> SimplifyAlgem.applyPeepholeRules(block))) {
                     changed = true;
                 }
+
+                if (simpleAlg && SimplifyAlgem.applyOtherRules(block)) {
+                    changed = true;
+                } 
             }
 
             if (DCE) {
@@ -102,7 +106,7 @@ public class Optimizer {
                     Block block = blockList.get(i);
                     Set<String> observable = Set.copyOf(liveOut.get(i));
 
-                    if (applyValidated(block, "LDCE", observable, false, () -> applyDCE.test(block, observable))) {
+                    if (applyDCE.test(block, observable)) {
                         changed = true;
                     }
                 }
@@ -110,12 +114,8 @@ public class Optimizer {
         }
     }
 
-    private boolean applyValidated(
-            Block block,
-            String passName,
-            Set<String> observableVariables,
-            boolean compareAllAssigned,
-            Supplier<Boolean> optimization) {
+    private boolean applyValidated(Block block, String passName,
+            Set<String> observableVariables,boolean compareAllAssigned,Supplier<Boolean> optimization) {
 
         List<String> before = new ArrayList<>(block.label_body);
         if (!optimization.get()) {

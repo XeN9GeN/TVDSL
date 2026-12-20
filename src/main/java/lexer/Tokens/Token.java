@@ -1,5 +1,4 @@
 package lexer.Tokens;
-import lexer.Tokens.TokenType;
 
 public class Token {
     public final TokenType type;

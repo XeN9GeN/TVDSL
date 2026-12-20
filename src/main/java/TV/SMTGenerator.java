@@ -3,9 +3,11 @@ package TV;
 import com.microsoft.z3.BitVecExpr;
 import com.microsoft.z3.BoolExpr;
 import com.microsoft.z3.Context;
+import com.microsoft.z3.Model;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -15,10 +17,11 @@ import java.util.regex.Pattern;
 
 final class SMTGenerator {
     private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z_$][A-Za-z0-9_$]*");
+    private static final Pattern SAFE_SMT_SYMBOL = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
     private static final Pattern COMPARISON = Pattern.compile("^(.+?)\\s*(==|!=|<=|>=|<|>|=)\\s*(.+)$");
 
     private final Context context;
-    private final Map<String, BitVecExpr> inputValues = new HashMap<>();
+    private final Map<String, BitVecExpr> inputValues = new LinkedHashMap<>();
 
     SMTGenerator(Context context) {
         this.context = context;
@@ -46,7 +49,7 @@ final class SMTGenerator {
 
         if (beforeState.conditions.size() != afterState.conditions.size()
                 || beforeState.returnValues.size() != afterState.returnValues.size()) {
-            return new ValidationQuery(context.mkTrue(), "Different number of branch conditions or return values.");
+            return query(context.mkTrue(), "Different number of branch conditions or return values.");
         }
 
         for (int i = 0; i < beforeState.conditions.size(); i++) {
@@ -58,7 +61,7 @@ final class SMTGenerator {
         }
 
         if (!beforeState.controlFlow.equals(afterState.controlFlow)) {
-            return new ValidationQuery(context.mkTrue(), "Control-flow structure changed.");
+            return query(context.mkTrue(), "Control-flow structure changed.");
         }
 
         BoolExpr outputsDiffer = differences.isEmpty() ? context.mkFalse() : context.mkOr(differences.toArray(new BoolExpr[0]));
@@ -66,7 +69,9 @@ final class SMTGenerator {
         BoolExpr bothContinueNormally = context.mkAnd(context.mkNot(beforeState.exceptional), context.mkNot(afterState.exceptional));
         BoolExpr counterexample = context.mkOr(exceptionsDiffer, context.mkAnd(bothContinueNormally, outputsDiffer));
 
-        return new ValidationQuery(counterexample, "Compare final observable values, branch conditions, returns and exception behavior.");
+        return query(
+                counterexample,
+                "Compare final observable values, branch conditions, returns and exception behavior.");
     }
 
     private SymbolicState execute(List<String> instructions) {
@@ -197,14 +202,73 @@ final class SMTGenerator {
 
     private BitVecExpr value(SymbolicState state, String variable) {
         return state.values.computeIfAbsent(variable, name ->
-                inputValues.computeIfAbsent(name, key -> context.mkBVConst("input_" + key, 32)));
+                inputValues.computeIfAbsent(name, key -> context.mkBVConst(inputSymbolName(key), 32)));
     }
 
     private BitVecExpr constant(int value) {
         return context.mkBV(Long.toString(Integer.toUnsignedLong(value)), 32);
     }
 
-    record ValidationQuery(BoolExpr difference, String description) {
+    private ValidationQuery query(BoolExpr difference, String description) {
+        return new ValidationQuery(
+                difference,
+                description,
+                List.copyOf(inputValues.keySet()),
+                new LinkedHashMap<>(inputValues));
+    }
+
+    private static String inputSymbolName(String variable) {
+        if (SAFE_SMT_SYMBOL.matcher(variable).matches()) {
+            return "input_" + variable;
+        }
+
+        StringBuilder symbol = new StringBuilder("input_var_");
+        for (char character : variable.toCharArray()) {
+            symbol.append(Integer.toHexString(character)).append('_');
+        }
+        return symbol.toString();
+    }
+
+    record ValidationQuery(
+            BoolExpr difference,
+            String description,
+            List<String> inputVariables,
+            Map<String, BitVecExpr> inputValues) {
+        String smtLib(boolean includeModel) {
+            StringBuilder smtLib = new StringBuilder();
+            smtLib.append("(set-option :produce-models true)\n");
+            smtLib.append("(set-logic QF_BV)\n");
+
+            for (String variable : inputVariables) {
+                smtLib.append("(declare-fun ")
+                        .append(inputSymbolName(variable))
+                        .append(" () (_ BitVec 32))\n");
+            }
+
+            smtLib.append("(assert ").append(difference).append(")\n");
+            smtLib.append("(check-sat)\n");
+
+            if (includeModel) {
+                smtLib.append("(get-model)\n");
+            }
+
+            return smtLib.toString();
+        }
+
+        String model(Model model) {
+            if (model == null) {
+                return "Model unavailable";
+            }
+
+            StringBuilder values = new StringBuilder();
+            for (String variable : inputVariables) {
+                values.append(variable)
+                        .append(" = ")
+                        .append(model.eval(inputValues.get(variable), true))
+                        .append('\n');
+            }
+            return values.toString().trim();
+        }
     }
 
     static final class UnsupportedIRException extends RuntimeException {

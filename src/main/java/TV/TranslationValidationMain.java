@@ -20,7 +20,14 @@ public final class TranslationValidationMain {
         List<String> after = Files.readAllLines(Path.of(args[1]));
         ValidationResult result = new TranslationValidator().validate(before, after);
 
-        System.out.println("Status: " + result.status());
+        String status = switch (result.status()) {
+            case EQUIVALENT -> "UNSAT";
+            case COUNTEREXAMPLE -> "SAT";
+            case UNKNOWN -> "UNKNOWN";
+            case UNSUPPORTED -> "UNSUPPORTED";
+        };
+
+        System.out.println("Status: " + status);
         System.out.println(result.details());
 
         if (!result.smtFormula().isEmpty()) {

@@ -11,8 +11,8 @@ $classPath = "target/classes;" + (Get-Content "target/tv-classpath.txt" -Raw).Tr
 & java -cp $classPath TV.TranslationValidationMain "tv_examples/add_zero_before.ir" "tv_examples/add_zero_after.ir"
 if ($LASTEXITCODE -ne 0) { throw "The add-zero validation example failed." }
 
-& java -cp $classPath TV.TranslationValidationMain "tv_examples/fold_constant_before.ir" "tv_examples/fold_constant_after.ir"
-if ($LASTEXITCODE -ne 0) { throw "The constant-folding validation example failed." }
+& java -cp $classPath TV.TranslationValidationMain "tv_examples/multiply_one_before.ir" "tv_examples/multiply_one_after.ir"
+if ($LASTEXITCODE -ne 0) { throw "The multiply-one validation example failed." }
 
 & java -cp $classPath TV.TranslationValidationMain "tv_examples/incorrect_before.ir" "tv_examples/incorrect_after.ir"
 if ($LASTEXITCODE -ne 1) { throw "The incorrect rewrite was not rejected by Z3." }

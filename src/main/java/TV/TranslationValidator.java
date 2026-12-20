@@ -34,6 +34,13 @@ public final class TranslationValidator {
             boolean compareAllAssigned) {
 
         Context context = null;
+        ValidationResult result = new ValidationResult(
+                ValidationResult.Status.UNKNOWN,
+                "",
+                "",
+                "Translation validation did not complete.",
+                "",
+                "");
 
         try {
             context = new Context(Map.of("model", "true"));
@@ -46,38 +53,36 @@ public final class TranslationValidator {
             solver.add(query.difference());
 
             Status status = solver.check();
-            String formula = solver.toString();
+            String formula = query.smtLib(status == Status.SATISFIABLE);
 
             if (status == Status.UNSATISFIABLE) {
-                return new ValidationResult(
+                result = new ValidationResult(
                         ValidationResult.Status.EQUIVALENT,
                         "",
                         "",
                         "UNSAT: no counterexample exists. " + query.description(),
                         formula,
                         "");
-            }
-
-            if (status == Status.SATISFIABLE) {
-                String model = solver.getModel() == null ? "Model unavailable" : solver.getModel().toString();
-                return new ValidationResult(
+            } else if (status == Status.SATISFIABLE) {
+                        String model = query.model(solver.getModel());
+                result = new ValidationResult(
                         ValidationResult.Status.COUNTEREXAMPLE,
                         "",
                         "",
                         "SAT: the solver found an input where the blocks differ.",
                         formula,
                         model);
+            } else {
+                result = new ValidationResult(
+                        ValidationResult.Status.UNKNOWN,
+                        "",
+                        "",
+                        "Z3 returned UNKNOWN: " + solver.getReasonUnknown(),
+                        formula,
+                        "");
             }
-
-            return new ValidationResult(
-                    ValidationResult.Status.UNKNOWN,
-                    "",
-                    "",
-                    "Z3 returned UNKNOWN: " + solver.getReasonUnknown(),
-                    formula,
-                    "");
         } catch (SMTGenerator.UnsupportedIRException e) {
-            return new ValidationResult(
+            result = new ValidationResult(
                     ValidationResult.Status.UNSUPPORTED,
                     "",
                     "",
@@ -85,7 +90,7 @@ public final class TranslationValidator {
                     "",
                     "");
         } catch (Exception | LinkageError e) {
-            return new ValidationResult(
+            result = new ValidationResult(
                     ValidationResult.Status.UNKNOWN,
                     "",
                     "",
@@ -94,8 +99,21 @@ public final class TranslationValidator {
                     "");
         } finally {
             if (context != null) {
-                context.close();
+                try {
+                    context.close();
+                } catch (Exception | LinkageError e) {
+                    result = new ValidationResult(
+                            ValidationResult.Status.UNKNOWN,
+                            "",
+                            "",
+                            "Translation validation context close failed: "
+                                    + e.getClass().getSimpleName() + ": " + e.getMessage(),
+                            result.smtFormula(),
+                            "");
+                }
             }
         }
+
+        return result;
     }
 }
