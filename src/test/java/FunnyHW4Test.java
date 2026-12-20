@@ -608,15 +608,15 @@ public class FunnyHW4Test {
 
         InvocationTargetException beforeException = assertThrows(
                 InvocationTargetException.class,
-                () -> beforeClass.getMethod("main", int[].class).invoke(null, (Object) new int[]{3}));
+                () -> beforeClass.getMethod("main", ImmutableIntArray.class).invoke(null, ImmutableIntArray.of(new int[]{3})));
         InvocationTargetException afterException = assertThrows(
                 InvocationTargetException.class,
-                () -> afterClass.getMethod("main", int[].class).invoke(null, (Object) new int[]{3}));
+                () -> afterClass.getMethod("main", ImmutableIntArray.class).invoke(null, ImmutableIntArray.of(new int[]{3})));
 
         assertInstanceOf(ArrayIndexOutOfBoundsException.class, beforeException.getCause());
         assertInstanceOf(ArrayIndexOutOfBoundsException.class, afterException.getCause());
-        assertEquals(7, beforeClass.getMethod("main", int[].class).invoke(null, (Object) new int[]{3, 4}));
-        assertEquals(7, afterClass.getMethod("main", int[].class).invoke(null, (Object) new int[]{3, 4}));
+        assertEquals(7, beforeClass.getMethod("main", ImmutableIntArray.class).invoke(null, ImmutableIntArray.of(new int[]{3, 4})));
+        assertEquals(7, afterClass.getMethod("main", ImmutableIntArray.class).invoke(null, ImmutableIntArray.of(new int[]{3, 4})));
     }
 
     @Test
