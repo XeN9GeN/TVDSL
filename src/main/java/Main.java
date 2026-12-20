@@ -34,8 +34,7 @@ public class Main {
             }
 
             if (!Files.isRegularFile(options.source())) {
-                throw new IllegalArgumentException(
-                        "Файл не найден или не является обычным файлом: " + options.source());
+                throw new IllegalArgumentException("Файл не найден или не является обычным файлом: " + options.source());
             }
 
             String source = Files.readString(options.source(), StandardCharsets.UTF_8);
@@ -48,22 +47,15 @@ public class Main {
             Files.createDirectories(outputDirectory);
 
             for (Map.Entry<String, String> artifact : artifacts.entrySet()) {
-                Files.writeString(
-                        outputDirectory.resolve(artifact.getKey()),
-                        artifact.getValue(),
-                        StandardCharsets.UTF_8
-                );
+                Files.writeString(outputDirectory.resolve(artifact.getKey()), artifact.getValue(),
+                        StandardCharsets.UTF_8);
             }
 
-            Path classFile = outputDirectory.resolve(
-                    FunnyCompiler.JVM_CLASS_NAME + ".class"
-            );
+            Path classFile = outputDirectory.resolve(FunnyCompiler.JVM_CLASS_NAME + ".class");
 
             Files.write(classFile, result.jvmBytecode());
 
-            Files.deleteIfExists(
-                    outputDirectory.resolve("FunnyProgramBefore.class")
-            );
+            Files.deleteIfExists(outputDirectory.resolve("FunnyProgramBefore.class"));
 
             for (String section : SHOW_ORDER) {
                 if (options.show().contains(section)) {
@@ -83,22 +75,14 @@ public class Main {
 
             // Запуск сгенерированной JVM-программы.
             if (options.run()) {
-                Path runtimeJar = Path.of(
-                        ".mvn", "project", "runtime", "funny-runtime.jar"
-                ).toAbsolutePath();
+                Path runtimeJar = Path.of(".mvn", "project", "runtime", "funny-runtime.jar").toAbsolutePath();
 
                 if (!Files.isRegularFile(runtimeJar)) {
-                    throw new IllegalArgumentException(
-                            "Runtime JAR не найден: " + runtimeJar
-                    );
+                    throw new IllegalArgumentException("Runtime JAR не найден: " + runtimeJar);
                 }
 
-                String executionResult = FunnyProgramRunner.run(
-                        outputDirectory.toAbsolutePath(),
-                        runtimeJar,
-                        options.entry(),
-                        options.arguments()
-                );
+                String executionResult = FunnyProgramRunner.run(outputDirectory.toAbsolutePath(),
+                        runtimeJar, options.entry(), options.arguments());
 
                 System.out.println("Результат выполнения: " + executionResult);
             }
@@ -127,79 +111,66 @@ public class Main {
             if (arg.equals("--help") || arg.equals("-h")) {
                 help = true;
 
-            } else if (arg.equals("--run")) {
+            }
+            else if (arg.equals("--run")) {
                 run = true;
 
-            } else if (arg.startsWith("--entry=")) {
+            }
+            else if (arg.startsWith("--entry=")) {
                 if (entrySpecified) {
-                    throw new IllegalArgumentException(
-                            "Параметр --entry указан несколько раз"
-                    );
+                    throw new IllegalArgumentException("Параметр --entry указан несколько раз");
                 }
 
                 entry = arg.substring("--entry=".length()).trim();
 
                 if (entry.isEmpty()) {
-                    throw new IllegalArgumentException(
-                            "Имя функции --entry не должно быть пустым"
-                    );
+                    throw new IllegalArgumentException("Имя функции --entry не должно быть пустым");
                 }
 
                 entrySpecified = true;
 
-            } else if (arg.startsWith("--args=")) {
+            }
+            else if (arg.startsWith("--args=")) {
                 if (argsSpecified) {
-                    throw new IllegalArgumentException(
-                            "Параметр --args указан несколько раз"
-                    );
+                    throw new IllegalArgumentException("Параметр --args указан несколько раз");
                 }
 
                 String value = arg.substring("--args=".length()).trim();
 
                 if (!value.isEmpty()) {
-                    arguments = List.of(value.split(";", -1)).stream()
-                            .map(String::trim)
-                            .toList();
+                    arguments = List.of(value.split(";", -1)).stream().map(String::trim).toList();
 
                     if (arguments.stream().anyMatch(String::isEmpty)) {
-                        throw new IllegalArgumentException(
-                                "Аргументы не должны быть пустыми"
-                        );
+                        throw new IllegalArgumentException("Аргументы не должны быть пустыми");
                     }
                 }
 
                 argsSpecified = true;
 
-            } else if (arg.startsWith("--show=")) {
+            }
+            else if (arg.startsWith("--show=")) {
                 if (show != null) {
-                    throw new IllegalArgumentException(
-                            "Параметр --show указан несколько раз"
-                    );
+                    throw new IllegalArgumentException("Параметр --show указан несколько раз");
                 }
 
-                show = parseShowValue(
-                        arg.substring("--show=".length())
-                );
+                show = parseShowValue(arg.substring("--show=".length()));
 
-            } else if (arg.startsWith("-")) {
-                throw new IllegalArgumentException(
-                        "Неизвестный параметр: " + arg
-                );
+            }
+            else if (arg.startsWith("-")) {
+                throw new IllegalArgumentException("Неизвестный параметр: " + arg);
 
-            } else if (source == null) {
+            }
+            else if (source == null) {
                 source = Path.of(arg);
 
-            } else {
-                throw new IllegalArgumentException(
-                        "Указано несколько входных файлов"
-                );
+            }
+            else {
+                throw new IllegalArgumentException("Указано несколько входных файлов");
             }
         }
 
         if (help) {
-            return new CliOptions(
-                    source, Set.of(), false, "main", List.of(), true
-            );
+            return new CliOptions(source, Set.of(), false, "main", List.of(), true);
         }
 
         if (source == null) {
@@ -207,18 +178,14 @@ public class Main {
         }
 
         if (!run && (entrySpecified || argsSpecified)) {
-            throw new IllegalArgumentException(
-                    "Параметры --entry и --args требуют указания --run"
-            );
+            throw new IllegalArgumentException("Параметры --entry и --args требуют указания --run");
         }
 
         if (show == null) {
             show = new LinkedHashSet<>(SHOW_ORDER);
         }
 
-        return new CliOptions(
-                source, show, run, entry, arguments, false
-        );
+        return new CliOptions(source, show, run, entry, arguments, false);
     }
 
     private static Set<String> parseShowValue(String value) {
@@ -236,18 +203,14 @@ public class Main {
             String section = item.trim();
 
             if (!SHOW_ORDER.contains(section)) {
-                throw new IllegalArgumentException(
-                        "Неизвестная секция вывода: " + section
-                );
+                throw new IllegalArgumentException("Неизвестная секция вывода: " + section);
             }
 
             result.add(section);
         }
 
         if (result.isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Список --show не должен быть пустым"
-            );
+            throw new IllegalArgumentException("Список --show не должен быть пустым");
         }
 
         return result;
@@ -258,24 +221,15 @@ public class Main {
 
         Map<String, String> artifacts = new LinkedHashMap<>();
 
-        artifacts.put(
-                "tokens.txt",
-                result.tokens().stream()
-                        .map(Token::toString)
-                        .collect(Collectors.joining("\n", "", "\n"))
-        );
+        artifacts.put("tokens.txt", result.tokens().stream().map(Token::toString)
+                        .collect(Collectors.joining("\n", "", "\n")));
 
         artifacts.put("ast.json", result.astJson());
         artifacts.put("ir.txt", String.join("\n", result.ir()) + "\n");
         artifacts.put("cfg.txt", FunnyCompiler.formatCfg(result.cfg()));
         artifacts.put("optimized.txt", FunnyCompiler.formatCfg(result.optimizedCfg()));
         artifacts.put("intervals.txt", FunnyCompiler.formatIntervals(result.intervals()));
-        artifacts.put(
-                "graph.txt",
-                FunnyCompiler.formatGraph(
-                        result.conflictGraph(), result.colors()
-                )
-        );
+        artifacts.put("graph.txt", FunnyCompiler.formatGraph(result.conflictGraph(), result.colors()));
         artifacts.put("metrics.txt", FunnyCompiler.formatMetrics(result));
 
         return artifacts;
@@ -291,9 +245,7 @@ public class Main {
             case "intervals" -> "intervals.txt";
             case "graph" -> "graph.txt";
             case "metrics" -> "metrics.txt";
-            default -> throw new IllegalArgumentException(
-                    "Неизвестная секция: " + section
-            );
+            default -> throw new IllegalArgumentException("Неизвестная секция: " + section);
         };
     }
 
@@ -301,9 +253,7 @@ public class Main {
         String fileName = source.getFileName().toString();
         int extension = fileName.lastIndexOf('.');
 
-        return extension > 0
-                ? fileName.substring(0, extension)
-                : fileName;
+        return extension > 0 ? fileName.substring(0, extension) : fileName;
     }
 
     private static void printUsage() {
