@@ -43,3 +43,23 @@ SMT query:
                (not (= (bvadd #x7fffffff #x00000001) #x80000000)))))
   (or (not (= false false)) (and (not false) (not false) a!1))))
 (check-sat)
+
+
+№6 Если запускать из под cmd рандомную прогу, то:
+
+cd C:\Users\user\IdeaProjects\TVDSL
+
+mvn -q -DskipTests package
+mvn -q dependency:build-classpath "-Dmdep.outputFile=target\dependency-classpath.txt"
+$deps = (Get-Content .\target\dependency-classpath.txt -Raw).Trim()
+notepad program.funn
+
+В открывшемся Notepad(или что-то другое )"""
+function main(a: int) returns r: int {
+    r = a + 1;
+}
+"""
+
+java -cp "target/classes;$deps" Main .\program.funny --show=none --run --entry=main --args=10
+
+Результат: 11, в зависимости от проги результат соответствеенно разный
