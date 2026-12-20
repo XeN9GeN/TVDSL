@@ -1,0 +1,3 @@
+function main(base: int, values: int[]) returns result: int {
+    result = base + values[1];
+}

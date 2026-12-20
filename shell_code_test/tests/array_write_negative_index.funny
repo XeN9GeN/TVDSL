@@ -1,0 +1,5 @@
+function main(a: int[], i: int) returns result: int[] {
+    tmp = a;
+    tmp[i] = 9;
+    result = tmp;
+}

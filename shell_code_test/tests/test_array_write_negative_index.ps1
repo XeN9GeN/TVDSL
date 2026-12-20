@@ -1,0 +1,1 @@
+& (Join-Path $PSScriptRoot "run_single_test.ps1") -Name "array_write_negative_index" -Invocation 'Class.forName("FunnyProgram").getMethod("main", Class.forName("ImmutableIntArray"), int.class).invoke(null, arrayOf(1, 2), -1)' -Expected "THROW:java.lang.ArrayIndexOutOfBoundsException"
