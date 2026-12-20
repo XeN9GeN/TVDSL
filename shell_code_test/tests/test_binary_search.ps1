@@ -1,1 +1,1 @@
-& (Join-Path $PSScriptRoot "run_single_test.ps1") -Name "binary_search" -Invocation 'Class.forName("FunnyProgram").getMethod("main", int[].class, int.class, int.class).invoke(null, (Object) new int[] {1, 3, 5, 7, 9, 11, 13, 15}, 8, 11)' -Expected "5"
+& (Join-Path $PSScriptRoot "run_single_test.ps1") -Name "binary_search" -Invocation 'Class.forName("FunnyProgram").getMethod("main", Class.forName("ImmutableIntArray"), int.class, int.class).invoke(null, arrayOf(1, 3, 5, 7, 9, 11, 13, 15), 8, 11)' -Expected "5"

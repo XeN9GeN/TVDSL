@@ -1,1 +1,1 @@
-& (Join-Path $PSScriptRoot "run_single_test.ps1") -Name "weighted_array_score" -Invocation 'Class.forName("FunnyProgram").getMethod("main", int[].class, int.class, int.class).invoke(null, (Object) new int[] {5, 1, 7, 3, 9}, 5, 3)' -Expected "71"
+& (Join-Path $PSScriptRoot "run_single_test.ps1") -Name "maximum_subarray" -Invocation 'Class.forName("FunnyProgram").getMethod("main", Class.forName("ImmutableIntArray"), int.class).invoke(null, arrayOf(-2, 1, -3, 4, -1, 2, 1, -5, 4), 9)' -Expected "6"
